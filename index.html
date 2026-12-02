@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meghnad Saha Abasan 1 Hostel Mess</title>
+<style>
+:root{--bg:#f3f1ec;--c:#fff;--t:#1c2a24;--m:#66726c;--a:#1d5c45;--at:#fff;--b:#dcd8cf;--bad:#b3261e;--ok:#1d6b3a;--warn:#fff4d6}
+@media(prefers-color-scheme:dark){:root{--bg:#141a17;--c:#1c2420;--t:#e6ece8;--m:#93a39a;--a:#5fbf93;--at:#0d1a14;--b:#2f3a34;--bad:#f2837c;--ok:#74d09a;--warn:#3a3317}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 Georgia,'Times New Roman',serif}
+.w{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:1.35rem;margin:0}h2{font-size:1.2rem;margin:0 0 10px}h3{font-size:1rem;margin:16px 0 4px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.box{background:var(--c);border:1px solid var(--b);border-radius:6px;padding:16px;margin-bottom:14px}
+button,input,select,textarea{font:inherit;color:var(--t);background:var(--c);border:1px solid var(--b);border-radius:4px;padding:8px 10px;max-width:100%}
+textarea{width:100%;min-height:76px}
+button{cursor:pointer;background:var(--a);color:var(--at);border-color:var(--a)}
+button.g{background:transparent;color:var(--t);border-color:var(--b)}button.r{background:var(--bad);border-color:var(--bad);color:#fff}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--b)}
+.tw{overflow-x:auto}.m{color:var(--m)}.bad{color:var(--bad);font-weight:bold}.ok{color:var(--ok)}
+.n{text-align:right}.note{background:var(--warn);padding:8px 10px;border-radius:4px;margin:8px 0}
+label{display:block;margin-top:10px;font-weight:bold}
+label.ck{display:flex;gap:10px;align-items:center;font-weight:normal;margin:6px 0}input[type=checkbox]{width:20px;height:20px;padding:0}
+@media print{.tabs,button,.noprint,input,select{display:none!important}body{background:#fff;color:#000}.box{border:0}}
+</style></head><body><div class="w">
+<header><h1>Meghnad Saha Abasan 1 Hostel Mess <small id="sy" class="m" style="font-size:.7rem;font-weight:normal"></small></h1><div class="tabs" style="margin:0"><button id="tb" class="g" onclick="V='b';R()">Boarder</button><button id="tc" class="g" onclick="V='c';R()">Cook</button><button id="tk" class="g" onclick="V='k';R()">Marketing</button><button id="tm" class="g" onclick="V='m';R()">Manager</button></div></header>
+<div id="app"></div></div>
+<script>
+const NAME='Meghnad Saha Abasan 1 Hostel Mess',K='msa1_mess_v2',S=[['b','Breakfast'],['l','Lunch'],['d','Dinner']],WK=[1,2,3,4,5,6,0],DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+let D=fix(ld()),V='b',admin=false,T='bal',OD='',OB='',MK='',BN='',msg='',WM='',WD=1,SD='',XB='',XD='',FH=null,FS=0,RC=null,SN=[],ft;
+function ld(){for(const k of[K,'hostelmess_v1']){try{const x=JSON.parse(localStorage.getItem(k));if(x&&x.boarders)return x}catch(e){}}return{pw:null,pwM:'',nid:1,boarders:[],dep:[],orders:{}}}
+function fix(x){x.nid=x.nid||1;x.menus=x.menus||{};x.wm=x.wm||{};x.extras=x.extras||[];x.xitems=x.xitems||[{n:'Egg',p:10}];x.mgr=x.mgr||{};x.orders=x.orders||{};x.dep=x.dep||[];x.boarders=x.boarders||[];x.low=x.low==null?100:x.low;x.cooks=x.cooks||[];x.msec=x.msec||['Vegetables','Fish / Meat','Rice / Grocery','Others'];x.trips=x.trips||{};x.gs=x.gs||[];x.gcats=x.gcats||['Rice','Grocery','Gas / fuel','Vegetables','Repairs','Salary','Other'];const aa=v=>[].concat(v||[]);for(const d in x.orders)for(const i in x.orders[d]){const o=x.orders[d][i];if(o&&o.g){const gg={name:'Guest'};let any=0;S.forEach(([s])=>{gg[s]=o.g[s]?aa(o[s]):[];if(gg[s].length)any=1});if(any)o.gu=gg;delete o.g}}return x}
+function ls(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
+function sv(f){const j=JSON.stringify(D);try{localStorage.setItem(K,j)}catch(e){alert('Could not save in the browser! Download a backup now.')}kvset('main',j);kvset('snap:'+today(),j);clearTimeout(ft);ft=setTimeout(fileWrite,400);push(f)}
+
+/* ===== CLOUD SYNC (Supabase) ===== */
+const SBURL='https://vwukeydoddmhbixitwah.supabase.co',SBKEY='sb_publishable_S-01UomVxFtCve1c3tE36w_Lsoj25Xe';
+const CLOUD=/^https:\/\//.test(SBURL)&&SBKEY.length>20,EP=SBURL.replace(/\/$/,'')+'/rest/v1/mess',HD={apikey:SBKEY,'Content-Type':'application/json'};
+let BASE=null,VER=-1,SY=0,PUSHING=0,QUEUED=false,QF=false,UNSENT=false,DIRTY=false;
+const uid=()=>Date.now()*1000+Math.floor(Math.random()*1000),blank=()=>({pw:null,pwM:'',nid:1,boarders:[],dep:[],orders:{}});
+const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),isO=x=>x&&typeof x=='object'&&!Array.isArray(x),idA=a=>Array.isArray(a)&&a.every(x=>isO(x)&&x.id!=null);
+/* 3-way merge: b = copy I last loaded, m = my copy now, t = copy in the cloud now */
+function mg(b,m,t){
+ if(eq(m,b))return t; if(eq(t,b)||eq(m,t))return m;
+ if(idA(m)&&idA(t)&&(b==null||idA(b))){b=b||[];const bm=new Map(b.map(x=>[x.id,x])),mm=new Map(m.map(x=>[x.id,x]));
+  const out=t.filter(x=>!(bm.has(x.id)&&!mm.has(x.id))),ix=new Map(out.map((x,i)=>[x.id,i]));
+  m.forEach(x=>{if(!bm.has(x.id)||!eq(bm.get(x.id),x)){if(ix.has(x.id))out[ix.get(x.id)]=x;else out.push(x)}});return out}
+ if(isO(m)&&isO(t)){b=isO(b)?b:{};const o={};new Set([...Object.keys(m),...Object.keys(t)]).forEach(k=>{const v=mg(b[k],m[k],t[k]);if(v!==undefined)o[k]=v});return o}
+ return m}
+async function sb(url,opt){const c=new AbortController(),tm=setTimeout(()=>c.abort(),10000);
+ try{const r=await fetch(url,Object.assign({headers:HD,signal:c.signal,cache:'no-store'},opt));if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(tm)}}
+async function rget(){const a=await sb(EP+'?id=eq.1&select=data,version');if(!a.length)throw new Error('row missing');return{t:a[0].data,v:a[0].version}}
+async function rver(){const a=await sb(EP+'?id=eq.1&select=version');if(!a.length)throw new Error('row missing');return a[0].version}
+async function rput(v,txt){const a=await sb(EP+'?id=eq.1&version=eq.'+v+'&select=version',{method:'PATCH',headers:Object.assign({Prefer:'return=representation'},HD),body:JSON.stringify({data:txt,version:v+1})});return a.length>0}
+function adopt(c){VER=c.v;BASE=c.t||null;D=fix(c.t?JSON.parse(c.t):blank());ls()}
+async function push(f){
+ if(!CLOUD)return;UNSENT=true;if(PUSHING){QUEUED=true;if(f)QF=true;return}
+ PUSHING=1;let failed=false,changed=false;
+ try{do{QUEUED=false;const force=QF;QF=false;let done=false;
+  for(let n=0;n<8&&!done;n++){
+   const snap=JSON.stringify(D),mine=JSON.parse(snap),c=await rget();let out;
+   if(force)out=snap;
+   else if(!c.t){if(BASE){adopt(c);changed=true;UNSENT=false;done=true;break}out=snap}
+   else if(!BASE){adopt(c);changed=true;UNSENT=false;done=true;break}
+   else out=JSON.stringify(mg(JSON.parse(BASE),mine,JSON.parse(c.t)));
+   if(await rput(c.v,out)){VER=c.v+1;done=true;
+    if(force)BASE=out;
+    if(JSON.stringify(D)===snap){BASE=out;D=fix(JSON.parse(out));ls();changed=true;UNSENT=false}}}
+  if(!done)throw new Error('busy')}while(QUEUED);SY=1}
+ catch(e){failed=true}
+ PUSHING=0;
+ if(failed){if(SY!=2)alert('Could not reach the server. Your last change is NOT saved online yet. It will retry automatically when the internet is back.');SY=2}
+ if(changed&&!DIRTY)R();else badge()}
+async function poll(){
+ if(!CLOUD||PUSHING||document.hidden)return;
+ try{if(UNSENT){await push();return}
+  const v=await rver();SY=1;
+  if(v!==VER||!BASE){const c=await rget();VER=c.v;
+   if(!DIRTY&&!PUSHING){if(c.t&&c.t!==BASE){adopt(c);R();return}if(!c.t&&BASE){adopt(c);R();return}}}
+  badge()}catch(e){SY=2;badge()}}
+async function cloudStart(){
+ if(!CLOUD)return;
+ try{const c=await rget();SY=1;
+  if(c.t)adopt(c);else{VER=c.v;if(D.boarders.length||D.pw)push(true)}}
+ catch(e){SY=2}
+ setInterval(poll,8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})}
+const badge=()=>{const e=$('sy');if(e)e.textContent=SY==1?'● Online':SY==2?'○ Offline – changes may not save':''};
+document.addEventListener('input',()=>{DIRTY=true},true);document.addEventListener('change',()=>{DIRTY=true},true);
+/* browser database + file auto-save */
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('msa1',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function kvset(k,v){try{const db=await idb();db.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
+async function kvget(k){try{const db=await idb();return await new Promise(r=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()})}catch(e){}}
+async function kvkeys(){try{const db=await idb();return await new Promise(r=>{const q=db.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])})}catch(e){return[]}}
+async function kvdel(k){try{const db=await idb();db.transaction('kv','readwrite').objectStore('kv').delete(k)}catch(e){}}
+async function fileWrite(){if(!FH||FS==2)return;try{const w=await FH.createWritable();await w.write(JSON.stringify(D));await w.close();FS=1;D.lastFile=Date.now();ls()}catch(e){FS=2}}
+async function linkFile(){if(!window.showSaveFilePicker){alert('Auto-save to a file needs Chrome or Edge.');return}
+ try{FH=await showSaveFilePicker({suggestedName:'MSA1-mess-autosave.json',types:[{description:'Backup',accept:{'application/json':['.json']}}]});await kvset('fh',FH);FS=1;await fileWrite();msg='Auto-save file linked. Every change is now also saved there.'}catch(e){}R()}
+async function reconnect(){try{if(!FH)FH=await kvget('fh');if(FH&&await FH.requestPermission({mode:'readwrite'})=='granted'){FS=1;await fileWrite()}}catch(e){}R()}
+async function init(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ FH=await kvget('fh')||null;if(FH){try{FS=(await FH.queryPermission({mode:'readwrite'}))=='granted'?1:2}catch(e){FS=3}}
+ if(!D.pw){RC=await kvget('main')||null;try{if(RC&&!JSON.parse(RC).pw)RC=null}catch(e){RC=null}}
+ const ks=(await kvkeys()).filter(k=>String(k).startsWith('snap:')).sort();ks.slice(0,-14).forEach(kvdel);SN=ks.reverse();R()}
+/* helpers */
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date()),tmr=()=>{const d=new Date();d.setDate(d.getDate()+1);return iso(d)},mk=()=>today().slice(0,7);
+const ml=k=>new Date(k+'-01T00:00').toLocaleString('en-IN',{month:'long',year:'numeric'});
+const stamp=()=>{const n=new Date();return today()+'-'+String(n.getHours()).padStart(2,'0')+String(n.getMinutes()).padStart(2,'0')};
+const rs=n=>'₹'+(Math.round(n*100)/100);
+function hs(s){s='mess#'+s;let a=3735928559,b=1103547991;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
+const bn=id=>(D.boarders.find(x=>x.id==id)||{name:'(removed)'}).name;
+const wget=(mo,dy)=>{const ks=Object.keys(D.wm).sort().filter(k=>k<=mo),k=ks[ks.length-1];return k?(D.wm[k][dy]||{}):{}};
+const wmenu=d=>wget(d.slice(0,7),new Date(d+'T00:00').getDay());
+const items=(d,s)=>D.menus[d]?(D.menus[d][s]||[]):(wmenu(d)[s]||[]);
+const inM=(d,m)=>!m||d.startsWith(m);
+function mealS(id,m){let t=0;for(const d in D.orders){if(!inM(d,m))continue;const o=D.orders[d][id];if(o)t+=ordCost(o)}return t}
+const xS=(id,m)=>D.extras.filter(x=>x.b==id&&inM(x.date,m)).reduce((a,x)=>a+x.amt,0);
+const added=(id,m)=>D.dep.filter(x=>x.b==id&&inM(x.date,m)).reduce((a,x)=>a+x.amt,0);
+const bal0=id=>added(id)-mealS(id)-xS(id);
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/csv'}));a.download=name;a.click()}
+const q=v=>'"'+String(v).replace(/"/g,'""')+'"',csv=r=>'\ufeff'+r.map(x=>x.map(q).join(',')).join('\n');
+const A=v=>Array.isArray(v)?v:v?[v]:[];
+const qn=x=>x.pc?(x.q||1):1,lbl=x=>x.pc?x.n+' × '+qn(x)+' pcs':x.n;
+const slotSum=a=>A(a).reduce((x,i)=>x+i.p*qn(i),0);
+const ordCost=o=>S.reduce((a,[s])=>a+slotSum(o[s])+(o.gu?slotSum(o.gu[s]):0),0);
+const slotList=(d,s,cur)=>{const it=items(d,s);return it.concat(A(cur).filter(c=>!it.some(x=>x.n==c.n&&x.p==c.p)))};
+const opts=(L,it,sel)=>'<option value="-1">None (skip)</option>'+L.map((x,i)=>'<option value="'+i+'"'+(x.pc?' data-pc="1"':'')+(sel&&sel.n==x.n&&sel.p==x.p?' selected':'')+'>'+esc(x.n)+' — '+rs(x.p)+(x.pc?' per piece':'')+(i>=it.length?' (old menu)':'')+'</option>').join('');
+function slotSel(id,s,d,cur){cur=A(cur);const it=items(d,s),L=slotList(d,s,cur);if(!L.length)return '<p class="m">No items on the menu.</p>';
+ return '<div id="'+id+s+'w">'+(cur.length?cur:[null]).map(c=>'<div class="row"><select onchange="pcT(this)">'+opts(L,it,c)+'</select><span class="qs" style="display:'+(c&&c.pc?'inline-flex':'none')+';gap:6px;align-items:center"><input class="qt" type="number" min="1" max="50" value="'+(c&&c.q||2)+'" style="width:80px" aria-label="Number of pieces"> pcs</span></div>').join('')+'</div><button type="button" class="g" onclick="addRow(\''+id+'\',\''+s+'\')">+ Add another item</button>'}
+function pcT(e){const o=e.options[e.selectedIndex],q=e.parentNode.querySelector('.qs');if(q)q.style.display=o&&o.dataset.pc?'inline-flex':'none'}
+function addRow(id,s){const w=$(id+s+'w'),r=w.querySelector('.row').cloneNode(true),e=r.querySelector('select');e.selectedIndex=0;r.querySelector('.qt').value=2;pcT(e);w.appendChild(r)}
+function readSl(id,s,d,cur){const w=$(id+s+'w');if(!w)return[];const L=slotList(d,s,cur);return[...w.querySelectorAll('.row')].map(r=>{const v=+r.querySelector('select').value;if(v<0)return null;const it=L[v];return it.pc?Object.assign({},it,{q:Math.max(1,parseInt(r.querySelector('.qt').value)||1)}):it}).filter(Boolean)}
+function guestBox(gp,d,g){const sh=!!g;g=g||{};
+ return '<div class="row"><button type="button" class="g" id="'+gp+'btn" onclick="tg(\''+gp+'\')">'+(sh?'Remove guest':'+ Add a guest')+'</button></div><div id="'+gp+'box" style="display:'+(sh?'block':'none')+'"><h3>Guest</h3><p class="m">The guest’s meals are billed to the boarder. Only the guest’s name appears on the meal list.</p><label for="'+gp+'n">Guest name</label><input id="'+gp+'n" value="'+esc(g.name||'')+'">'+S.map(([s,l])=>items(d,s).length||A(g[s]).length?'<h3>'+l+'</h3>'+slotSel(gp,s,d,g[s]):'').join('')+'</div>'}
+function tg(gp){const b=$(gp+'box'),on=b.style.display=='none';b.style.display=on?'block':'none';$(gp+'btn').textContent=on?'Remove guest':'+ Add a guest'}
+function readOrder(p,gp,d,old){const o={};S.forEach(([s])=>o[s]=readSl(p,s,d,old[s]));const b=$(gp+'box');
+ if(b&&b.style.display!='none'){const g={name:$(gp+'n').value.trim()};let any=false;S.forEach(([s])=>{g[s]=readSl(gp,s,d,old.gu&&old.gu[s]);if(g[s].length)any=true});
+  if(any){if(!g.name){alert('Enter the guest’s name.');return null}o.gu=g}}return o}
+function R(){DIRTY=false;const sy=$('sy');if(sy)sy.textContent=SY==1?'● Online':SY==2?'○ Offline – changes may not save':'';$('tb').className=V=='b'?'':'g';$('tk').className=V=='k'?'':'g';$('tc').className=V=='c'?'':'g';$('tm').className=V=='m'?'':'g';$('app').innerHTML=V=='b'?boarderV():V=='k'?mkt():V=='c'?cookV():adminV();const i=document.querySelector('[autofocus]');if(i)i.focus()}
+function go(k){T=k;R();if(k=='bkt')kvkeys().then(a=>{SN=a.filter(x=>String(x).startsWith('snap:')).sort().reverse();R()})}
+
+/* ---------- BOARDER ---------- */
+function boarderV(){const d=tmr(),b=D.boarders.find(x=>x.name.toLowerCase()==BN.trim().toLowerCase());
+ let h='<div class="box"><h2>Choose meals for '+new Date(d+'T00:00').toDateString()+'</h2>';
+ h+='<label for="nm">Your name</label><input id="nm" list="nl" value="'+esc(BN)+'" placeholder="Start typing your name" oninput="BN=this.value" onchange="BN=this.value;R()" autocomplete="off"><datalist id="nl">'+D.boarders.map(x=>'<option value="'+esc(x.name)+'">').join('')+'</datalist>';
+ if(msg){h+='<div class="note">'+msg+'</div>';msg=''}
+ if(!D.boarders.length)h+='<p class="m">No boarders added yet. Ask the manager to add names.</p>';
+ else if(!BN.trim())h+='<p class="m">Pick your name to see tomorrow’s menu.</p>';
+ else if(!b)h+='<p class="bad">Name not found. Pick one from the list.</p>';
+ else if(!S.some(([s])=>items(d,s).length))h+='<p class="m">Tomorrow’s menu is not set yet. Check with the manager.</p>';
+ else{const o=(D.orders[d]||{})[b.id];
+  if(o)h+='<p class="ok"><b>Your choice is saved and locked.</b> Only the manager can change it.</p><table>'+S.map(([s,l])=>'<tr><td>'+l+'</td><td>'+(A(o[s]).length?A(o[s]).map(x=>esc(lbl(x))+' — '+rs(x.p*qn(x))).join('<br>'):'<span class="m">Skipped</span>')+(o.gu&&A(o.gu[s]).length?'<br><i>Guest '+esc(o.gu.name)+': '+A(o.gu[s]).map(x=>esc(lbl(x))).join(', ')+'</i>':'')+'</td></tr>').join('')+'</table>';
+  else if(closed(d))h+='<p class="bad">Choices for this day are closed. The marketer has already gone to market. Ask the manager if you need a change.</p>';
+  else{h+='<p class="m">Pick from each list. Use “Add another item” for more than one dish. You can choose only once. After you confirm, only the manager can change it.</p>';
+   S.forEach(([s,l])=>{if(items(d,s).length)h+='<h3>'+l+'</h3>'+slotSel('p',s,d,[])});
+   h+=guestBox('q',d,null)+'<div class="row"><button onclick="sub(\''+b.id+'\')">Confirm my choice</button></div>'}}
+ h+='</div>';if(b&&D.xitems.length)h+=xBox(b);return h}
+function sub(id){const d=tmr();if(closed(d)){msg='Choices are closed. The marketer has already gone to market.';R();return}const o=readOrder('p','q',d,{});if(!o)return;const t=ordCost(o),any=S.some(([s])=>o[s].length||(o.gu&&o.gu[s].length));
+ if(!confirm(any?'Confirm? Total '+rs(t)+(o.gu?' (includes guest '+o.gu.name+')':'')+'. You cannot change this later.':'You chose no meals. Confirm skipping all meals tomorrow?'))return;
+ (D.orders[d]=D.orders[d]||{})[id]=o;sv();msg='Saved. Thank you, '+esc(bn(id))+'.';BN='';R()}
+function xBox(b){const L=D.extras.filter(x=>x.b==b.id&&x.date==today());
+ return '<div class="box"><h2>Egg and snacks today</h2><p class="m">Took something extra at the meal? Add it here. It is added to your bill.</p><label for="bx">Item</label><select id="bx">'+D.xitems.map((x,i)=>'<option value="'+i+'">'+esc(x.n)+' — '+rs(x.p)+'</option>').join('')+'</select><label for="bq">How many</label><input id="bq" type="number" min="1" max="10" value="1" style="width:90px"><div class="row"><button onclick="selfX('+b.id+')">Add to my bill</button></div>'+(L.length?'<p class="m">Added today: '+L.map(x=>esc(x.item)+' × '+x.qty).join(', ')+'</p>':'')+'</div>'}
+function selfX(id){const x=D.xitems[+$('bx').value],qy=Math.min(10,Math.max(1,parseInt($('bq').value)||1));if(!x)return;
+ if(!confirm('Add '+qy+' × '+x.n+' ('+rs(x.p*qy)+') to your bill?'))return;
+ D.extras.push({id:uid(),date:today(),b:id,item:x.n,qty:qy,amt:x.p*qy,self:1});sv();msg='Added '+qy+' × '+esc(x.n)+' for '+esc(bn(id))+'.';BN='';R()}
+
+/* ---------- MANAGER ---------- */
+function pwForm(t,s){return '<div class="box"><h2>'+t+'</h2><p class="m">'+s+'</p>'+(RC&&!D.pw?'<div class="note">Saved data was found in this browser. <button onclick="rest2(RC)">Restore it</button></div>':'')+
+ '<label for="mn">Manager name for '+ml(mk())+'</label><input id="mn" value="'+esc(D.mgr[mk()]||'')+'" autofocus><label for="p1">New password</label><input id="p1" type="password"><label for="p2">Repeat password</label><input id="p2" type="password"><div class="row"><button onclick="setPw()">Save</button></div>'+
+ (!D.pw?'<h3>Computer was reset?</h3><p class="m">Restore everything from a backup file instead:</p><input type="file" accept=".json" onchange="rest(this)">':'')+'</div>'}
+function setPw(){const a=$('p1').value,n=$('mn')?$('mn').value.trim():null;
+ if(n===''){alert('Enter the manager name.');return}
+ if(a.length<4||a!=$('p2').value){alert('Use at least 4 characters, and type the same password twice.');return}
+ if(D.pw&&hs(a)==D.pw){alert('Choose a password different from the old one.');return}
+ if(!D.pw&&RC&&!confirm('Saved data exists in this browser and will be replaced. Continue without restoring?'))return;
+ D.pw=hs(a);D.pwM=mk();if(n)D.mgr[mk()]=n;admin=true;sv();msg='Saved.';R()}
+function login(){if(hs($('lp').value)==D.pw){admin=true;if(FS==2)reconnect();R()}else{msg='Wrong password.';R()}}
+function out(){bkp(true);admin=false;R()}
+async function wipe(){if(prompt('This deletes ALL records. A backup file will download first.\nType ERASE to continue.')!=='ERASE')return;
+ bkp(true);try{localStorage.removeItem(K);localStorage.removeItem('hostelmess_v1')}catch(e){}
+ for(const k of await kvkeys())await kvdel(k);FH=null;setTimeout(()=>location.reload(),1200)}
+function adminV(){const m=msg;msg='';
+ if(!D.pw)return pwForm('Set up: manager and password','Choose a password only the manager knows.');
+ if(!admin)return '<div class="box"><h2>Manager login</h2><label for="lp">Password</label><input id="lp" type="password" autofocus onkeydown="if(event.key==\'Enter\')login()"><div class="row"><button onclick="login()">Log in</button></div><p class="m">Forgot the password? Ask the person who set up the database to reset it.</p>'+(m?'<p class="bad">'+m+'</p>':'')+'</div>';
+ if(D.pwM!==mk())return pwForm('New month: new manager and password','The password changes every month. Enter the new manager’s name and a different password.');
+ const tabs=[['bal','Balances'],['add','Add money'],['xt','Extras'],['menu','Menu'],['ord','Orders'],['gs','Spendings'],['mtr','Market trips'],['rp','Reports'],['bo','Boarders'],['bkt','Backup'],['set','Settings']];
+ const age=Date.now()-Math.max(D.lastBackup||0,D.lastFile||0);let w='';
+ if(FS==2)w='<div class="note bad">Auto-save file is paused. <button onclick="reconnect()">Reconnect</button></div>';
+ else if(D.boarders.length&&age>864e5)w='<div class="note">'+(D.lastBackup||D.lastFile?'No backup for '+Math.floor(age/36e5)+' hours. ':'No backup has been saved yet. ')+'<button onclick="bkp()">Download backup now</button></div>';
+ return '<p class="m">Manager for '+ml(mk())+': <b>'+esc(D.mgr[mk()]||'—')+'</b></p><div class="tabs">'+tabs.map(([k,l])=>'<button class="'+(T==k?'':'g')+'" onclick="go(\''+k+'\')">'+l+'</button>').join('')+'<button class="g" onclick="out()">Log out + backup</button></div>'+w+(m?'<div class="note">'+m+'</div>':'')+({bal,add,xt,menu,ord,gs:gsV,mtr:mtV,rp:rpV,bo,bkt:bkT,set}[T]())}
+
+function bal(){let tot=0,h='<div class="box"><h2>Remaining balance</h2><div class="tw"><table><tr><th>Name</th><th>Room</th><th class="n">Added</th><th class="n">Meals</th><th class="n">Extras</th><th class="n">Remaining</th></tr>';
+ D.boarders.forEach(b=>{const r=bal0(b.id);tot+=r;h+='<tr><td>'+esc(b.name)+'</td><td>'+esc(b.room||'')+'</td><td class="n">'+rs(added(b.id))+'</td><td class="n">'+rs(mealS(b.id))+'</td><td class="n">'+rs(xS(b.id))+'</td><td class="n '+(r<D.low?'bad':'')+'">'+rs(r)+'</td></tr>'});
+ return h+'</table></div><p class="m">Red = below '+rs(D.low)+'. Total held for boarders: '+rs(tot)+'</p><button class="g" onclick="rep(\'\')">Download full report (CSV)</button></div>'}
+function rep(m){const r=[[NAME],['Report',m?ml(m):'All time'],['Manager',m?(D.mgr[m]||''):Object.keys(D.mgr).sort().map(k=>k+': '+D.mgr[k]).join('; ')],[],['Name','Room','Added','Meals','Extras','Balance now']];
+ D.boarders.forEach(b=>r.push([b.name,b.room||'',added(b.id,m),mealS(b.id,m),xS(b.id,m),bal0(b.id)]));
+ r.push([],['MONEY ADDED'],['Date','Name','Amount','Note']);D.dep.filter(x=>inM(x.date,m)).forEach(x=>r.push([x.date,bn(x.b),x.amt,x.note||'']));
+ r.push([],['MEALS'],['Date','Name','Meal','Item','Price','Charged to']);Object.keys(D.orders).sort().filter(d=>inM(d,m)).forEach(d=>{for(const id in D.orders[d]){const o=D.orders[d][id];S.forEach(([s,l])=>{A(o[s]).forEach(x=>r.push([d,bn(id),l,lbl(x),x.p*qn(x),bn(id)]));if(o.gu)A(o.gu[s]).forEach(x=>r.push([d,o.gu.name,l,lbl(x),x.p*qn(x),bn(id)]))})}});
+ r.push([],['EXTRAS'],['Date','Name','Item','Qty','Amount']);D.extras.filter(x=>inM(x.date,m)).forEach(x=>r.push([x.date,x.b?bn(x.b):'Guest / cash',x.item,x.qty,x.amt]));
+ dl('MSA1-report-'+(m||'all')+'.csv',csv(r))}
+
+function add(){return '<div class="box"><h2>Add money received</h2><label for="ab">Boarder</label><select id="ab">'+D.boarders.map(b=>'<option value="'+b.id+'">'+esc(b.name)+'</option>').join('')+'</select><label for="aa">Amount (₹)</label><input id="aa" type="number" min="1" step="any"><label for="an">Note (optional)</label><input id="an"><div class="row"><button onclick="addDep()">Add to balance</button></div></div>'+
+ '<div class="box"><h2>Recent entries</h2><div class="tw"><table>'+D.dep.slice(-10).reverse().map(x=>'<tr><td>'+x.date+'</td><td>'+esc(bn(x.b))+'</td><td class="n">'+rs(x.amt)+'</td><td>'+esc(x.note||'')+'</td><td><button class="g" onclick="delDep('+x.id+')">Undo</button></td></tr>').join('')+'</table></div></div>'}
+function addDep(){const a=parseFloat($('aa').value);if(!$('ab').value||!(a>0)){alert('Pick a boarder and enter an amount above 0.');return}
+ D.dep.push({id:uid(),b:+$('ab').value,amt:a,note:$('an').value,date:today()});sv();msg='Added '+rs(a)+' for '+esc(bn($('ab').value))+'.';R()}
+function delDep(id){if(confirm('Remove this entry?')){D.dep=D.dep.filter(x=>x.id!=id);sv();R()}}
+
+/* extras: egg, snacks, guests */
+function xt(){const d=XD||today(),L=D.extras.filter(x=>x.date==d),cb=L.filter(x=>x.b).reduce((a,x)=>a+x.amt,0),cg=L.filter(x=>!x.b).reduce((a,x)=>a+x.amt,0);
+ return '<div class="box"><h2>Add egg or snacks</h2><label for="xd">Date</label><input id="xd" type="date" value="'+d+'" onchange="XD=this.value;R()"><label for="xb">Who</label><select id="xb"><option value="">Select…</option><option value="g"'+(XB=='g'?' selected':'')+'>Guest / cash sale (not from balance)</option>'+D.boarders.map(b=>'<option value="'+b.id+'"'+(XB==b.id?' selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select>'+
+ '<label for="xn">Item</label><input id="xn" list="xl" onchange="xp()" placeholder="Egg"><datalist id="xl">'+D.xitems.map(x=>'<option value="'+esc(x.n)+'">').join('')+'</datalist>'+
+ '<div class="row"><div><label for="xq">Quantity</label><input id="xq" type="number" min="1" value="1" style="width:90px"></div><div><label for="xp">Price each (₹)</label><input id="xp" type="number" min="0" step="any" style="width:110px"></div></div><div class="row"><button onclick="addX()">Add</button></div></div>'+
+ '<div class="box"><h2>Extras on '+d+'</h2>'+(L.length?'<div class="tw"><table>'+L.map(x=>'<tr><td>'+(x.b?esc(bn(x.b)):'<i>Guest / cash</i>')+'</td><td>'+esc(x.item)+' × '+x.qty+(x.ck?' <span class="m">(cook '+esc(x.ck)+')</span>':'')+'</td><td class="n">'+rs(x.amt)+'</td><td><button class="g" onclick="delX('+x.id+')">Undo</button></td></tr>').join('')+'</table></div><p class="m">Charged to balances: '+rs(cb)+'. Cash from guests: '+rs(cg)+'.</p>':'<p class="m">Nothing recorded yet.</p>')+'</div>'+
+ '<div class="box"><h2>Price list</h2><p class="m">One item per line as name, price. Example: Egg, 10</p><textarea id="xlt">'+esc(D.xitems.map(x=>x.n+', '+x.p).join('\n'))+'</textarea><div class="row"><button onclick="saveXL()">Save price list</button></div></div>'}
+function xp(){const n=$('xn').value.trim().toLowerCase(),it=D.xitems.find(x=>x.n.toLowerCase()==n);if(it)$('xp').value=it.p}
+function addX(){const b=$('xb').value,n=$('xn').value.trim(),p=parseFloat($('xp').value),qy=parseInt($('xq').value)||1;
+ if(!b||!n||isNaN(p)||p<0){alert('Choose who, enter the item and its price.');return}
+ D.extras.push({id:uid(),date:$('xd').value||today(),b:b=='g'?0:+b,item:n,qty:qy,amt:p*qy});XB=b;XD=$('xd').value;sv();
+ msg='Added '+qy+' × '+esc(n)+' ('+rs(p*qy)+') '+(b=='g'?'as a cash sale.':'to '+esc(bn(b))+'.');R()}
+function delX(id){if(confirm('Remove this entry?')){D.extras=D.extras.filter(x=>x.id!=id);sv();R()}}
+function saveXL(){const L=[];for(const ln of $('xlt').value.split('\n')){if(!ln.trim())continue;const i=ln.lastIndexOf(','),v=parseFloat(ln.slice(i+1));if(i<1||isNaN(v)){alert('Fix this line (use name, price):\n'+ln);return}L.push({n:ln.slice(0,i).trim(),p:v})}D.xitems=L;sv();msg='Price list saved.';R()}
+
+/* marketing count */
+function mkt(){const d=MK||tmr(),os=D.orders[d]||{},ids=D.boarders.map(b=>b.id),ch=ids.filter(i=>os[i]),pend=D.boarders.filter(b=>!os[b.id]);
+ let h='<div class="box"><h2>Marketing count</h2><p class="m">'+NAME+'</p><div class="noprint"><label for="kd">Date</label><input id="kd" type="date" value="'+d+'" onchange="MK=this.value;R()"></div><p><b>'+new Date(d+'T00:00').toDateString()+'</b></p>'+tripBox(d);
+ if(pend.length)h+='<div class="note">'+pend.length+' of '+ids.length+' boarders have not chosen yet, so counts may still increase.<span class="noprint"> Not chosen: '+pend.map(b=>esc(b.name)).join(', ')+'</span></div>';
+ h+='<p>Boarders who chose: <b>'+ch.length+'</b>. Eating at least one meal: <b>'+ch.filter(i=>S.some(([s])=>A(os[i][s]).length)).length+'</b>.</p>';
+ S.forEach(([s,l])=>{const c={};let pe=0,gs=0;ch.forEach(i=>{const o=os[i],a=A(o[s]),ga=o.gu?A(o.gu[s]):[];if(a.length)pe++;if(ga.length)gs++;a.concat(ga).forEach(x=>{const e=c[x.n]=c[x.n]||{n:0,q:0,pc:0};e.n++;e.q+=qn(x);if(x.pc)e.pc=1})});const k=Object.keys(c);
+  h+='<h3>'+l+': '+(pe+gs)+' people'+(gs?' (includes '+gs+' guest'+(gs>1?'s':'')+')':'')+'</h3>'+(k.length?'<table>'+k.map(n=>'<tr><td>'+esc(n)+'</td><td class="n"><b>'+(c[n].pc?c[n].q+' pcs</b> <span class="m">('+c[n].n+' people)</span>':c[n].n+'</b>')+'</td></tr>').join('')+'</table>':'<p class="m">Nobody.</p>')});
+ const y=new Date(d+'T00:00');y.setDate(y.getDate()-1);const yd=iso(y),xc={};D.extras.filter(x=>x.date==yd).forEach(x=>xc[x.item]=(xc[x.item]||0)+x.qty);
+ if(Object.keys(xc).length)h+='<h3>Extras used on '+yd+' (for reference)</h3><table>'+Object.keys(xc).map(n=>'<tr><td>'+esc(n)+'</td><td class="n">'+xc[n]+'</td></tr>').join('')+'</table>';
+ return h+'<div class="row noprint"><button onclick="print()">Print</button><button class="g" onclick="xDay(\''+d+'\')">Download list (Excel)</button></div></div>'}
+function csvM(){const d=MK||tmr(),os=D.orders[d]||{},r=[[NAME],['Marketing count',d],[],['Meal','Item','People','Total pieces']];
+ S.forEach(([s,l])=>{const c={};for(const i in os){const o=os[i];A(o[s]).concat(o.gu?A(o.gu[s]):[]).forEach(x=>{const e=c[x.n]=c[x.n]||{n:0,q:0,pc:0};e.n++;e.q+=qn(x);if(x.pc)e.pc=1})}for(const n in c)r.push([l,n,c[n].n,c[n].pc?c[n].q:''])});dl('MSA1-count-'+d+'.csv',csv(r))}
+
+/* menu: weekly + special day */
+function mbox(p,m){return S.map(([s,l])=>'<label for="'+p+s+'">'+l+'</label><textarea id="'+p+s+'">'+esc((m[s]||[]).map(x=>x.n+', '+x.p+(x.pc?'/pc':'')).join('\n'))+'</textarea>').join('')}
+function pm(p){const m={};for(const[s]of S){m[s]=[];for(const ln of $(p+s).value.split('\n')){if(!ln.trim())continue;const i=ln.lastIndexOf(','),tail=ln.slice(i+1),v=parseFloat(tail),pc=/\/\s*(pc|pcs|piece|pieces)\b|per\s*piece/i.test(tail);if(i<1||isNaN(v)){alert('Fix this line (use name, price):\n'+ln);return null}m[s].push(pc?{n:ln.slice(0,i).trim(),p:v,pc:1}:{n:ln.slice(0,i).trim(),p:v})}}return m}
+function menu(){const mo=WM||mk(),sd=SD||tmr();
+ return '<div class="box"><h2>Weekly menu</h2><p class="m">Set it once. It repeats every week for the whole month, and carries into later months until you change it.</p><label for="wm">Month</label><input id="wm" type="month" value="'+mo+'" onchange="WM=this.value;R()"><div class="tabs" style="margin-top:10px">'+WK.map(d=>'<button class="'+(WD==d?'':'g')+'" onclick="WD='+d+';R()">'+DN[d].slice(0,3)+'</button>').join('')+'</div><h3>'+DN[WD]+'s in '+ml(mo)+'</h3><p class="m">One dish per line as name, price. Example: Aloo paratha, 25. For items sold by the piece, add /pc after the price. Example: Roti, 3/pc (the boarder then picks how many pieces). Save before switching to another day.</p>'+mbox('w',wget(mo,WD))+'<div class="row"><button onclick="saveW()">Save '+DN[WD]+' menu</button></div></div>'+
+ '<div class="box"><h2>Special day (feast, holiday)</h2><p class="m">Replaces the weekly menu for one date only. For roti by the piece write: Roti, 3/pc</p><label for="sd">Date</label><input id="sd" type="date" value="'+sd+'" onchange="SD=this.value;R()">'+mbox('o',D.menus[sd]||wmenu(sd))+'<div class="row"><button onclick="saveO()">Save for this date</button>'+(D.menus[sd]?'<button class="r" onclick="delO()">Back to weekly menu</button>':'')+'</div></div>'}
+function saveW(){const m=pm('w');if(!m)return;const mo=$('wm').value||mk();
+ if(!D.wm[mo]){const b={};for(const d of WK)b[d]=JSON.parse(JSON.stringify(wget(mo,d)));D.wm[mo]=b}
+ D.wm[mo][WD]=m;WM=mo;sv();msg=DN[WD]+' menu saved for '+ml(mo)+'.';R()}
+function saveO(){const m=pm('o');if(!m)return;const d=$('sd').value;if(!d)return;D.menus[d]=m;SD=d;sv();msg='Menu saved for '+d+'.';R()}
+function delO(){delete D.menus[$('sd').value];sv();msg='Back to the weekly menu.';R()}
+
+/* orders */
+function ord(){const d=OD||tmr();let h='<div class="box"><h2>Change a boarder’s choice</h2><label for="od">Date</label><input id="od" type="date" value="'+d+'" onchange="OD=this.value;R()">';
+ h+='<label for="ob">Boarder</label><select id="ob" onchange="OB=this.value;R()"><option value="">Select boarder</option>'+D.boarders.map(b=>'<option value="'+b.id+'"'+(OB==b.id?' selected':'')+'>'+esc(b.name)+((D.orders[d]||{})[b.id]?' ✓':'')+'</option>').join('')+'</select><p class="m">✓ = already chose.</p>';
+ if(OB){const cur=(D.orders[d]||{})[OB]||{};S.forEach(([s,l])=>h+='<h3>'+l+'</h3>'+slotSel('e',s,d,cur[s]));
+  h+=guestBox('f',d,cur.gu)+'<div class="row"><button onclick="saveOrd()">Save change</button><button class="r" onclick="clrOrd()">Clear order</button></div>'}
+ return h+'</div>'}
+function saveOrd(){const d=OD||tmr(),old=(D.orders[d]||{})[OB]||{},o=readOrder('e','f',d,old);if(!o)return;(D.orders[d]=D.orders[d]||{})[OB]=o;sv();msg='Order updated.';R()}
+function clrOrd(){const d=OD||tmr();if(D.orders[d]){delete D.orders[d][OB];sv()}msg='Order cleared.';R()}
+
+/* boarders */
+function bo(){return '<div class="box"><h2>Add boarders</h2><p class="m">One per line: name, room (room is optional). You can paste a whole list.</p><textarea id="bl"></textarea><div class="row"><button onclick="addB()">Add to list</button></div></div><div class="box"><h2>Current boarders ('+D.boarders.length+')</h2><div class="tw"><table>'+D.boarders.map(b=>'<tr><td>'+esc(b.name)+'</td><td>'+esc(b.room||'')+'</td><td><button class="g" onclick="delB('+b.id+')">Remove</button></td></tr>').join('')+'</table></div></div>'}
+function addB(){$('bl').value.split('\n').forEach(l=>{if(!l.trim())return;const i=l.indexOf(','),n=(i<0?l:l.slice(0,i)).trim(),r=i<0?'':l.slice(i+1).trim();
+ if(n&&!D.boarders.some(x=>x.name.toLowerCase()==n.toLowerCase()))D.boarders.push({id:uid(),name:n,room:r})});sv();R()}
+function delB(id){if(Math.abs(bal0(id))>0&&!confirm(bn(id)+' has a balance of '+rs(bal0(id))+'. Remove anyway?'))return;D.boarders=D.boarders.filter(b=>b.id!=id);sv();R()}
+
+/* backup + restore */
+function bkp(quiet){dl('MSA1-mess-backup-'+stamp()+'.json',JSON.stringify(D),'application/json');D.lastBackup=Date.now();ls();if(!quiet)R()}
+function bkT(){const fs=['No auto-save file linked yet.','<b class="ok">Auto-save file is ON.</b> Every change is also written to your chosen file.','<b class="bad">Auto-save is paused.</b> Click Reconnect.','<b class="bad">Auto-save failed.</b> Link the file again.'][FS];
+ return '<div class="box"><h2>Protect your data</h2><p class="m">Records live inside this browser. If the browser is cleared, the computer is reset or the disk fails, they can be lost. Keep copies <b>outside</b> this computer.</p>'+
+ '<h3>1. Download a backup file</h3><p class="m">Last download: '+(D.lastBackup?new Date(D.lastBackup).toLocaleString():'never')+'. Save it to a pen drive or Google Drive. A backup also downloads when you log out.</p><button onclick="bkp()">Download backup now</button>'+
+ '<h3>2. Auto-save to a file (recommended)</h3><p class="m">'+fs+' Works in Chrome or Edge. Pick a file on a pen drive or a cloud-synced folder.</p><div class="row"><button onclick="linkFile()">'+(FH?'Choose a different file':'Link auto-save file')+'</button>'+(FH&&FS!=1?'<button onclick="reconnect()">Reconnect</button>':'')+'</div>'+
+ '<h3>3. Restore</h3><p class="m">From a backup file:</p><input type="file" accept=".json" onchange="rest(this)">'+
+ (SN.length?'<p class="m">Or from an automatic daily copy kept in this browser:</p><div class="row"><select id="sn">'+SN.map(k=>'<option value="'+esc(k)+'">'+esc(String(k).slice(5))+'</option>').join('')+'</select><button class="g" onclick="restSn()">Restore this copy</button></div>':'')+'</div>'+
+ '<div class="box"><h2>Spreadsheet reports</h2><p class="m">Opens in Excel. Includes balances, money added, every meal and every extra.</p><div class="row"><input id="rm" type="month" value="'+mk()+'"><button onclick="rep($(\'rm\').value)">Download this month</button><button class="g" onclick="rep(\'\')">Download all time</button></div></div>'}
+function rest2(j){try{const x=JSON.parse(j);if(!x.boarders||!x.dep)throw 0;if(confirm('Replace ALL current data with this backup?')){kvset('before-restore',JSON.stringify(D));D=fix(x);RC=null;admin=false;sv(true);R()}}catch(e){alert('This is not a valid backup file.')}}
+function rest(f){if(!f.files[0])return;const r=new FileReader();r.onload=()=>rest2(r.result);r.readAsText(f.files[0])}
+async function restSn(){rest2(await kvget($('sn').value))}
+
+function set(){return cooksBox()+'<div class="box"><h2>Manager for '+ml(mk())+'</h2><div class="row"><input id="mn2" value="'+esc(D.mgr[mk()]||'')+'"><button onclick="D.mgr[mk()]=$(\'mn2\').value.trim();sv();msg=\'Saved.\';R()">Save name</button></div><h3>Past managers</h3><table>'+Object.keys(D.mgr).sort().reverse().map(k=>'<tr><td>'+ml(k)+'</td><td>'+esc(D.mgr[k])+'</td></tr>').join('')+'</table></div>'+
+ '<div class="box"><h2>Change password</h2><label for="p1">New password</label><input id="p1" type="password"><label for="p2">Repeat password</label><input id="p2" type="password"><div class="row"><button onclick="setPw()">Change password</button></div></div>'+
+ '<div class="box"><h2>Start fresh</h2><p class="m">Deletes all boarders, balances, menus and orders. A backup downloads first.</p><button class="r" onclick="wipe()">Erase everything</button></div>'+
+ '<div class="box"><h2>Low balance warning</h2><div class="row"><input id="lw" type="number" value="'+D.low+'"><button onclick="D.low=+$(\'lw\').value||0;sv();msg=\'Saved.\';R()">Save</button></div></div>'}
+/* ================= v3 additions ================= */
+const closed=d=>!!(D.trips[d]&&D.trips[d].gone);
+let CK='',CB='',GM='',RD='',RM='',MKN='',MKA='';
+const fdate=d=>new Date(d+'T00:00').toDateString();
+const rn=v=>Math.round(v*100)/100;
+const tripSp=tr=>rn(Object.values(tr.sp||{}).reduce((a,v)=>a+(+v||0),0));
+const secsOf=tr=>D.msec.concat(Object.keys(tr.sp||{}).filter(k=>!D.msec.includes(k)));
+
+/* ---------- minimal .xlsx writer (works offline) ---------- */
+const te=new TextEncoder();
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=-1;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(c^-1)>>>0};
+function zipBlob(files){const parts=[],cen=[];let off=0;
+ const w16=(a,v)=>a.push(v&255,(v>>8)&255),w32=(a,v)=>a.push(v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255);
+ files.forEach(f=>{const nm=te.encode(f.n),d=te.encode(f.d),c=crc32(d),h=[];
+  w32(h,0x04034b50);w16(h,20);w16(h,0x0800);w16(h,0);w16(h,0);w16(h,0x21);w32(h,c);w32(h,d.length);w32(h,d.length);w16(h,nm.length);w16(h,0);
+  parts.push(new Uint8Array(h),nm,d);
+  const e=[];w32(e,0x02014b50);w16(e,20);w16(e,20);w16(e,0x0800);w16(e,0);w16(e,0);w16(e,0x21);w32(e,c);w32(e,d.length);w32(e,d.length);w16(e,nm.length);w16(e,0);w16(e,0);w16(e,0);w16(e,0);w32(e,0);w32(e,off);
+  cen.push(new Uint8Array(e),nm);off+=h.length+nm.length+d.length});
+ let cs=0;cen.forEach(x=>cs+=x.length);const eo=[];w32(eo,0x06054b50);w16(eo,0);w16(eo,0);w16(eo,files.length);w16(eo,files.length);w32(eo,cs);w32(eo,off);w16(eo,0);
+ return new Blob(parts.concat(cen,[new Uint8Array(eo)]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const colName=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+const xe=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const XH=a=>a.map(v=>({v,s:1})),XT=a=>a.map(v=>({v,s:2})),XL=t=>[{v:t,s:2}];
+function xlsxBlob(sheets){const used=new Set(),H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+ const sx=sheets.map(sh=>{let nm=(sh.n||'Sheet').replace(/[\[\]:*?\/\\]/g,'-').slice(0,31)||'Sheet',b=nm,k=2;while(used.has(nm.toLowerCase()))nm=b.slice(0,27)+' '+k++;used.add(nm.toLowerCase());sh.nm=nm;
+  const w=[];const rows=sh.rows.map((r,ri)=>'<row r="'+(ri+1)+'">'+r.map((c,ci)=>{if(c==null||c==='')return'';let v=c,s=0;if(typeof c=='object'){v=c.v;s=c.s||0}if(v==null||v==='')return'';
+   const ref=colName(ci)+(ri+1),len=String(v).length;w[ci]=Math.max(w[ci]||0,s==2&&ci==0&&typeof v=='string'&&v.length>30?0:len);
+   return typeof v=='number'&&isFinite(v)?'<c r="'+ref+'"'+(s?' s="'+s+'"':'')+'><v>'+v+'</v></c>':'<c r="'+ref+'"'+(s?' s="'+s+'"':'')+' t="inlineStr"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>'}).join('')+'</row>').join('');
+  const cols=w.length?'<cols>'+w.map((x,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+Math.min(Math.max((x||0)+2,9),42)+'" customWidth="1"/>').join('')+'</cols>':'';
+  return H+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+cols+'<sheetData>'+rows+'</sheetData></worksheet>'});
+ const files=[{n:'[Content_Types].xml',d:H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((s,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'},
+ {n:'_rels/.rels',d:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+ {n:'xl/workbook.xml',d:H+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map((s,i)=>'<sheet name="'+xe(s.nm).replace(/"/g,'&quot;')+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>'},
+ {n:'xl/_rels/workbook.xml.rels',d:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((s,i)=>'<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId'+(sheets.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+ {n:'xl/styles.xml',d:H+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDEBE4"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'}];
+ sx.forEach((x,i)=>files.push({n:'xl/worksheets/sheet'+(i+1)+'.xml',d:x}));return zipBlob(files)}
+function dlx(name,sheets){const a=document.createElement('a');a.href=URL.createObjectURL(xlsxBlob(sheets));a.download=name;a.click()}
+
+/* ---------- report builders ---------- */
+const ppl=(d,s)=>{let n=0;const os=D.orders[d]||{};for(const i in os){const o=os[i];if(A(o[s]).length)n++;if(o.gu&&A(o.gu[s]).length)n++}return n};
+const dayMeal=d=>{let t=0;const os=D.orders[d]||{};for(const i in os)t+=ordCost(os[i]);return rn(t)};
+function monthDates(m){const s=new Set();Object.keys(D.orders).forEach(d=>{if(inM(d,m)&&Object.keys(D.orders[d]).length)s.add(d)});D.extras.forEach(x=>{if(inM(x.date,m))s.add(x.date)});Object.keys(D.trips).forEach(d=>{if(inM(d,m))s.add(d)});D.gs.forEach(x=>{if(inM(x.date,m))s.add(x.date)});return[...s].sort()}
+function dayData(d){const os=D.orders[d]||{},ex=D.extras.filter(x=>x.date==d),cols=[];
+ S.forEach(([s,l])=>{const mn=items(d,s).map(x=>x.n),c=[],seen={};for(const i in os){const o=os[i];A(o[s]).concat(o.gu?A(o.gu[s]):[]).forEach(x=>{if(!seen[x.n]){seen[x.n]={n:x.n,pc:!!x.pc};c.push(seen[x.n])}else if(x.pc)seen[x.n].pc=true})}
+  c.sort((a,b)=>(mn.indexOf(a.n)<0?99:mn.indexOf(a.n))-(mn.indexOf(b.n)<0?99:mn.indexOf(b.n)));c.forEach(z=>cols.push({k:s+'|'+z.n,g:l,n:z.n+(z.pc?' (pcs)':'')}))});
+ const en=[];ex.forEach(x=>{if(!en.includes(x.item))en.push(x.item)});en.forEach(n=>cols.push({k:'x|'+n,g:'Extras',n}));
+ const rows=[],mkR=(label,room)=>{const r={label,room,v:{}};rows.push(r);return r},ids=D.boarders.map(b=>b.id);
+ Object.keys(os).forEach(i=>{if(!ids.includes(+i))ids.push(+i)});ex.forEach(x=>{if(x.b&&!ids.includes(x.b))ids.push(x.b)});
+ const bump=(r,k,n)=>r.v[k]=(r.v[k]||0)+n;
+ ids.forEach(id=>{const o=os[id],xs=ex.filter(x=>x.b==id);if(!o&&!xs.length)return;const r=mkR(bn(id),(D.boarders.find(b=>b.id==id)||{}).room||'');
+  if(o){S.forEach(([s])=>A(o[s]).forEach(x=>bump(r,s+'|'+x.n,qn(x))));if(o.gu){const g=mkR('Guest: '+o.gu.name+' (of '+bn(id)+')','');S.forEach(([s])=>A(o.gu[s]).forEach(x=>bump(g,s+'|'+x.n,qn(x))))}}
+  xs.forEach(x=>bump(r,'x|'+x.item,x.qty))});
+ const cash=ex.filter(x=>!x.b);if(cash.length){const r=mkR('Guest / cash sale','');cash.forEach(x=>bump(r,'x|'+x.item,x.qty))}
+ const tot={};rows.forEach(r=>{for(const k in r.v)tot[k]=(tot[k]||0)+r.v[k]});
+ return{cols,rows,tot,pend:D.boarders.filter(b=>!os[b.id])}}
+function daySheet(d){const x=dayData(d),r=[XL(NAME),XL('Marketing list / counts for '+fdate(d)),[]],g=['',''];
+ x.cols.forEach((c,i)=>g.push(i&&x.cols[i-1].g==c.g?'':c.g));r.push(XH(g));r.push(XH(['Name','Room'].concat(x.cols.map(c=>c.n))));
+ x.rows.forEach(w=>r.push([w.label,w.room].concat(x.cols.map(c=>w.v[c.k]||''))));
+ r.push(XT(['TOTAL',''].concat(x.cols.map(c=>x.tot[c.k]||0))));
+ if(!x.rows.length)r.push(['No orders or extras for this date.']);
+ if(x.pend.length&&Object.keys(D.orders[d]||{}).length)r.push([],['Not chosen yet: '+x.pend.map(b=>b.name).join(', ')]);
+ return{n:d,rows:r}}
+function itemRows(ds,title){const t={},pp={};S.forEach(([s])=>pp[s]=0);
+ ds.forEach(d=>{S.forEach(([s])=>pp[s]+=ppl(d,s));const os=D.orders[d]||{};for(const i in os){const o=os[i];S.forEach(([s,l])=>A(o[s]).concat(o.gu?A(o.gu[s]):[]).forEach(x=>{const k=s+'|'+x.n,e=t[k]=t[k]||{s,n:x.n,c:0,q:0,a:0,pc:0};e.c++;e.q+=qn(x);e.a+=x.p*qn(x);if(x.pc)e.pc=1}))}});
+ const r=[XL(NAME),XL(title),[],XH(['Meal','People eating'])];S.forEach(([s,l])=>r.push([l,pp[s]]));
+ r.push([],XH(['Meal','Item','People / plates','Total pieces','Amount ₹']));let ta=0;
+ S.forEach(([s,l])=>Object.keys(t).filter(k=>t[k].s==s).sort().forEach(k=>{const e=t[k];ta+=e.a;r.push([l,e.n,e.c,e.pc?e.q:'',rn(e.a)])}));r.push(XT(['TOTAL','','','',rn(ta)]));
+ const xi={};D.extras.filter(x=>ds.includes(x.date)).forEach(x=>{const e=xi[x.item]=xi[x.item]||{q:0,a:0,c:0};e.q+=x.qty;if(x.b)e.a+=x.amt;else e.c+=x.amt});
+ r.push([],XL('Egg / snacks (extras)'),XH(['Item','Total quantity','Billed to boarders ₹','Cash sales ₹']));let q=0,a=0,c=0;
+ Object.keys(xi).sort().forEach(n=>{const e=xi[n];q+=e.q;a+=e.a;c+=e.c;r.push([n,e.q,rn(e.a),rn(e.c)])});r.push(XT(['TOTAL',q,rn(a),rn(c)]));return r}
+function marketRows(f){const ks=Object.keys(D.trips).filter(f).sort(),sec=D.msec.slice();ks.forEach(k=>Object.keys(D.trips[k].sp||{}).forEach(s=>{if(!sec.includes(s))sec.push(s)}));
+ const r=[XL(NAME),XL('Marketer spending'),[],XH(['Meal date','Marketer','Went to market on','Advance ₹'].concat(sec,['Total spent ₹','Advance − spent ₹','Status']))];
+ const t={adv:0,sp:0,s:sec.map(()=>0)};
+ ks.forEach(k=>{const z=D.trips[k],sp=tripSp(z);t.adv+=+z.adv||0;t.sp+=sp;sec.forEach((s,i)=>t.s[i]+=+(z.sp||{})[s]||0);
+  r.push([k,z.name,z.on||'',rn(z.adv)].concat(sec.map(s=>(z.sp||{})[s]||''),[sp,rn(z.adv-sp),!z.gone?'Not gone':z.done?'Finished':'Spending open']))});
+ if(!ks.length)r.push(['No marketing trips recorded.']);else r.push(XT(['TOTAL','','',rn(t.adv)].concat(t.s.map(rn),[rn(t.sp),rn(t.adv-t.sp),''])));return r}
+function gsRows(f){const L=D.gs.filter(x=>f(x.date)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id-b.id),r=[XL(NAME),XL('General hostel spending'),[],XH(['Date','Category','Description','Amount ₹'])],c={};let t=0;
+ L.forEach(x=>{r.push([x.date,x.cat,x.desc||'',rn(x.amt)]);t+=x.amt;c[x.cat]=(c[x.cat]||0)+x.amt});
+ if(!L.length)r.push(['No general spending recorded.']);else{r.push(XT(['TOTAL','','',rn(t)]),[],XH(['Category','','','Total ₹']));Object.keys(c).sort().forEach(k=>r.push([k,'','',rn(c[k])]))}return r}
+function xDay(d){if(!d){alert('Pick a date.');return}
+ dlx('MSA1-day-'+d+'.xlsx',[daySheet(d),{n:'Totals',rows:itemRows([d],'Totals for '+fdate(d))},{n:'Marketer spending',rows:marketRows(k=>k==d)},{n:'General spending',rows:gsRows(k=>k==d)}])}
+function xMonth(m){if(!m){alert('Pick a month.');return}const ds=monthDates(m);if(!ds.length){alert('No records found for '+ml(m)+'.');return}
+ const sum=[XL(NAME),XL('Monthly report: '+ml(m)+'   Manager: '+(D.mgr[m]||'—')),[],XH(['Date','Day','Breakfast (people)','Lunch (people)','Dinner (people)','Meal charges ₹','Extras qty','Extras ₹','Marketer','Advance ₹','Market spent ₹','General spent ₹','Total spent ₹'])];
+ const T=[0,0,0,0,0,0,0,0,0];
+ ds.forEach(d=>{const ex=D.extras.filter(x=>x.date==d),tr=D.trips[d],mc=dayMeal(d),eq=ex.reduce((a,x)=>a+x.qty,0),ea=rn(ex.reduce((a,x)=>a+x.amt,0)),ms=tr?tripSp(tr):0,gsp=rn(D.gs.filter(x=>x.date==d).reduce((a,x)=>a+x.amt,0)),b=ppl(d,'b'),l=ppl(d,'l'),n=ppl(d,'d');
+  [b,l,n,mc,eq,ea,tr?+tr.adv||0:0,ms,gsp].forEach((v,i)=>T[i]+=v);
+  sum.push([d,DN[new Date(d+'T00:00').getDay()],b,l,n,mc,eq,ea,tr?tr.name:'',tr?rn(tr.adv):'',ms,gsp,rn(ms+gsp)])});
+ sum.push(XT(['MONTH TOTAL','',T[0],T[1],T[2],rn(T[3]),T[4],rn(T[5]),'',rn(T[6]),rn(T[7]),rn(T[8]),rn(T[7]+T[8])]));
+ const bd=ds.filter(d=>Object.keys(D.orders[d]||{}).length),xn=[];D.extras.filter(x=>inM(x.date,m)).forEach(x=>{if(!xn.includes(x.item))xn.push(x.item)});
+ const br=[XL(NAME),XL('Per-boarder totals: '+ml(m)),[],XH(['Name','Room','Breakfasts','Lunches','Dinners','Meal charges ₹'].concat(xn.map(n=>n+' (qty)'),['Extras ₹','Money added ₹','Balance now ₹']))];
+ const bt=new Array(6+xn.length).fill(0);
+ D.boarders.forEach(b=>{const c={b:0,l:0,d:0};bd.forEach(d=>{const o=(D.orders[d]||{})[b.id];if(o)S.forEach(([s])=>{if(A(o[s]).length)c[s]++})});
+  const xq=xn.map(n=>D.extras.filter(x=>x.b==b.id&&inM(x.date,m)&&x.item==n).reduce((a,x)=>a+x.qty,0)),row=[c.b,c.l,c.d,rn(mealS(b.id,m)),...xq,rn(xS(b.id,m)),rn(added(b.id,m))];row.forEach((v,i)=>bt[i]+=v);
+  br.push([b.name,b.room||'',c.b,c.l,c.d,rn(mealS(b.id,m)),...xq,rn(xS(b.id,m)),rn(added(b.id,m)),rn(bal0(b.id))])});
+ const cx=D.extras.filter(x=>!x.b&&inM(x.date,m));if(cx.length){const xq=xn.map(n=>cx.filter(x=>x.item==n).reduce((a,x)=>a+x.qty,0)),ea=rn(cx.reduce((a,x)=>a+x.amt,0));br.push(['Guest / cash sale','','','','','',...xq,ea,'','']);xq.forEach((v,i)=>bt[4+i]+=v);bt[4+xn.length]+=ea}
+ br.push(XT(['TOTAL','',...bt.slice(0,3),rn(bt[3]),...bt.slice(4,4+xn.length),rn(bt[4+xn.length]),rn(bt[5+xn.length]||0),'']));
+ const sheets=[{n:'Month summary',rows:sum},{n:'Item totals',rows:itemRows(ds,'Item totals for '+ml(m))},{n:'Boarders',rows:br},{n:'Marketer spending',rows:marketRows(k=>inM(k,m))},{n:'General spending',rows:gsRows(k=>inM(k,m))}];
+ ds.filter(d=>Object.keys(D.orders[d]||{}).length||D.extras.some(x=>x.date==d)).forEach(d=>sheets.push(daySheet(d)));
+ dlx('MSA1-month-'+m+'.xlsx',sheets)}
+
+/* ---------- COOK ---------- */
+function cookV(){const t=today(),m=msg;msg='';if(CK&&!D.cooks.includes(CK))CK='';
+ let h='<div class="box"><h2>Cook: egg and snacks</h2><p class="m">You can add entries for <b>today ('+fdate(t)+') only</b>. Other dates are locked.</p>';
+ if(m)h+='<div class="note">'+m+'</div>';
+ if(!D.cooks.length)return h+'<p class="m">The manager has not added any cook names yet.</p></div>';
+ if(!D.boarders.length)return h+'<p class="m">No boarders added yet.</p></div>';
+ h+='<label for="ckn">Cook name</label><select id="ckn" onchange="CK=this.value;R()"><option value="">Select your name</option>'+D.cooks.map(c=>'<option'+(CK==c?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select>';
+ if(!CK)return h+'</div>';
+ if(!D.xitems.length)return h+'<p class="m">No egg/snack items set. Ask the manager to add them in Extras.</p></div>';
+ h+='<label for="cbd">Boarder</label><select id="cbd" onchange="CB=this.value"><option value="">Select boarder</option>'+D.boarders.map(b=>'<option value="'+b.id+'"'+(CB==b.id?' selected':'')+'>'+esc(b.name)+(b.room?' ('+esc(b.room)+')':'')+'</option>').join('')+'</select>'+
+  '<label for="cit">Item</label><select id="cit">'+D.xitems.map((x,i)=>'<option value="'+i+'">'+esc(x.n)+' — '+rs(x.p)+'</option>').join('')+'</select><label for="cqy">How many</label><input id="cqy" type="number" min="1" max="20" value="1" style="width:90px"><div class="row"><button onclick="cookAdd()">Add to boarder’s bill</button></div></div>';
+ const L=D.extras.filter(x=>x.date==t),tt={};L.forEach(x=>tt[x.item]=(tt[x.item]||0)+x.qty);
+ h+='<div class="box"><h2>Today’s egg / snack count</h2>'+(L.length?'<p><b>Total:</b> '+Object.keys(tt).map(n=>esc(n)+' × '+tt[n]).join(', ')+'</p><div class="tw"><table><tr><th>Boarder</th><th>Item</th><th>By</th><th></th></tr>'+L.slice().reverse().map(x=>'<tr><td>'+(x.b?esc(bn(x.b)):'<i>Guest / cash</i>')+'</td><td>'+esc(x.item)+' × '+x.qty+'</td><td class="m">'+esc(x.ck||(x.self?'boarder':'manager'))+'</td><td>'+(x.ck&&x.ck===CK?'<button class="g" onclick="cookUndo('+x.id+')">Undo</button>':'')+'</td></tr>').join('')+'</table></div>':'<p class="m">Nothing added today.</p>')+'</div>';
+ return h}
+function cookAdd(){const t=today();if(!CK||!D.cooks.includes(CK)){alert('Select your name first.');return}
+ const b=D.boarders.find(x=>x.id==$('cbd').value),it=D.xitems[+$('cit').value],qy=parseInt($('cqy').value);
+ if(!b||!it||!(qy>=1&&qy<=20)){alert('Choose a boarder, an item, and a quantity from 1 to 20.');return}
+ if(!confirm('Add '+qy+' × '+it.n+' ('+rs(it.p*qy)+') for '+b.name+'?'))return;
+ D.extras.push({id:uid(),date:t,b:b.id,item:it.n,qty:qy,amt:it.p*qy,ck:CK});CB='';sv();msg='Added '+qy+' × '+esc(it.n)+' for '+esc(b.name)+'.';R()}
+function cookUndo(id){const x=D.extras.find(e=>e.id==id);if(!x||x.ck!==CK||x.date!==today()){alert('You can only undo your own entries from today.');return}
+ if(!confirm('Remove '+x.item+' × '+x.qty+' for '+bn(x.b)+'?'))return;D.extras=D.extras.filter(e=>e.id!=id);sv();R()}
+
+/* ---------- MARKETER ---------- */
+function tripBox(d){const tr=D.trips[d],m=msg;msg='';let h='<div class="noprint" style="border:1px solid var(--b);border-radius:6px;padding:12px;margin:10px 0"><h3 style="margin-top:0">Marketer</h3>'+(m?'<div class="note">'+m+'</div>':'');
+ if(!tr||!tr.gone){
+  if(d<today())return h+'<p class="m">No marketing trip was recorded for this date.</p></div>';
+  return h+'<p class="m">Boarders can add or change meals for this date until you tap “I am going to market”. After that, all choices for this date are locked.</p><label for="mkn">Your name</label><input id="mkn" value="'+esc(MKN)+'" oninput="MKN=this.value" autocomplete="off"><label for="mka">Advance taken (₹)</label><input id="mka" type="number" min="0" step="any" value="'+esc(MKA)+'" oninput="MKA=this.value" style="width:150px"><div class="row"><button onclick="goMkt(\''+d+'\')">I am going to market</button></div></div>'}
+ const secs=secsOf(tr),sp=tripSp(tr),bal=rn(tr.adv-sp);
+ h+='<p><b>'+esc(tr.name)+'</b> went to market on '+new Date(tr.at).toLocaleString('en-IN')+'. Advance: <b>'+rs(tr.adv)+'</b>. <span class="ok">Boarder choices for this date are locked.</span></p>';
+ if(tr.done)h+='<table>'+secs.map(s=>'<tr><td>'+esc(s)+'</td><td class="n">'+rs(+tr.sp[s]||0)+'</td></tr>').join('')+'</table><p class="m">Spending is finished and locked. Ask the manager to unlock it if something must be changed.</p>';
+ else h+='<p class="m">Enter what you spent in each section, then save. You can save more than once; tap “Save and finish” when done.</p>'+secs.map((s,i)=>'<div class="row"><span style="min-width:150px">'+esc(s)+'</span><input id="sp'+i+'" type="number" min="0" step="any" value="'+(tr.sp[s]||'')+'" style="width:130px" aria-label="'+esc(s)+'"></div>').join('')+'<div class="row"><button onclick="saveSp(\''+d+'\',0)">Save spending</button><button class="g" onclick="saveSp(\''+d+'\',1)">Save and finish</button></div>';
+ return h+'<p>Total spent: <b>'+rs(sp)+'</b> &nbsp; '+(bal>=0?'Return to manager: <b>'+rs(bal)+'</b>':'<span class="bad">Manager owes '+esc(tr.name)+': '+rs(-bal)+'</span>')+'</p></div>'}
+function goMkt(d){const n=MKN.trim(),a=parseFloat(MKA);if(!n){alert('Enter your name.');return}if(isNaN(a)||a<0){alert('Enter the advance you took (0 if none).');return}
+ if(d<today()){alert('This date has already passed.');return}if(closed(d)){R();return}
+ if(!confirm('Mark as going to market?\nBoarders will no longer be able to add or change meals for '+fdate(d)+'.'))return;
+ const old=D.trips[d]||{};D.trips[d]={name:n,adv:a,gone:true,at:Date.now(),on:today(),sp:old.sp||{},done:false};MKN='';MKA='';sv();msg='Marked as going to market. Meal choices for this date are now locked.';R()}
+function saveSp(d,fin){const tr=D.trips[d];if(!tr||!tr.gone||tr.done)return;const secs=secsOf(tr),sp={};
+ for(let i=0;i<secs.length;i++){const e=$('sp'+i),v=e&&e.value!==''?parseFloat(e.value):0;if(isNaN(v)||v<0){alert('Check the amount for '+secs[i]+'.');return}if(v>0)sp[secs[i]]=v}
+ if(fin&&!confirm('Finish and lock your spending?'))return;tr.sp=sp;tr.done=!!fin;sv();msg=fin?'Spending saved and locked.':'Spending saved.';R()}
+
+/* ---------- MANAGER: market trips ---------- */
+function mtV(){const m=GM||mk(),ks=Object.keys(D.trips).filter(k=>k.startsWith(m)).sort().reverse();let tot=0,h='<div class="box"><h2>Marketing trips</h2><label for="gm">Month</label><input id="gm" type="month" value="'+m+'" onchange="GM=this.value;R()">';
+ if(!ks.length)h+='<p class="m">No trips this month.</p>';
+ else{h+='<div class="tw"><table><tr><th>Meal date</th><th>Marketer</th><th class="n">Advance</th><th class="n">Spent</th><th class="n">Advance − spent</th><th>Status</th><th></th></tr>';
+  ks.forEach(k=>{const z=D.trips[k],sp=tripSp(z);tot+=sp;h+='<tr><td>'+k+'</td><td>'+esc(z.name)+'</td><td class="n">'+rs(z.adv)+'</td><td class="n">'+rs(sp)+'</td><td class="n">'+rs(z.adv-sp)+'</td><td>'+(!z.gone?'Not gone':z.done?'Finished':'Spending open')+'</td><td>'+
+   (z.gone?'<button class="g" onclick="tripAct(\''+k+'\',\'open\')">Reopen meal choices</button> ':'')+(z.done?'<button class="g" onclick="tripAct(\''+k+'\',\'unlock\')">Unlock spending</button> ':'')+'<button class="g" onclick="tripAct(\''+k+'\',\'del\')">Delete</button></td></tr>'});
+  h+='</table></div><p class="m">Total marketing spend this month: <b>'+rs(tot)+'</b></p>'}
+ h+='</div><div class="box"><h2>Sections the marketer fills in</h2><p class="m">One per line. The marketer enters the amount spent in each of these.</p><textarea id="msl">'+esc(D.msec.join('\n'))+'</textarea><div class="row"><button onclick="saveMsec()">Save sections</button></div></div>';return h}
+function tripAct(k,a){const z=D.trips[k];if(!z)return;
+ if(a=='open'){if(!confirm('Reopen meal choices for '+k+'? Boarders will be able to change meals again.'))return;z.gone=false;z.done=false}
+ else if(a=='unlock'){z.done=false}else if(a=='del'){if(!confirm('Delete this trip and its spending?'))return;delete D.trips[k]}sv();R()}
+function saveMsec(){const L=[];$('msl').value.split('\n').forEach(x=>{x=x.trim();if(x&&!L.includes(x))L.push(x)});if(!L.length){alert('Add at least one section.');return}D.msec=L;sv();msg='Sections saved.';R()}
+
+/* ---------- MANAGER: general spendings ---------- */
+function gsV(){const m=GM||mk(),L=D.gs.filter(x=>inM(x.date,m)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.id-a.id),c={};let t=0;L.forEach(x=>{t+=x.amt;c[x.cat]=(c[x.cat]||0)+x.amt});
+ const mk2=Object.keys(D.trips).filter(k=>k.startsWith(m)).reduce((a,k)=>a+tripSp(D.trips[k]),0);
+ return '<div class="box"><h2>Add hostel spending</h2><p class="m">For general costs like rice, grocery, gas, repairs. Marketer spending is tracked separately.</p><label for="gd">Date</label><input id="gd" type="date" value="'+today()+'"><label for="gc">Category</label><select id="gc">'+D.gcats.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><label for="gt">Description (optional)</label><input id="gt" placeholder="e.g. 50 kg rice"><label for="ga">Amount (₹)</label><input id="ga" type="number" min="0" step="any" style="width:150px"><div class="row"><button onclick="addGS()">Add</button></div></div>'+
+ '<div class="box"><h2>Spending in '+ml(m)+'</h2><input id="gm" type="month" value="'+m+'" onchange="GM=this.value;R()" aria-label="Month">'+(L.length?'<div class="tw"><table><tr><th>Date</th><th>Category</th><th>Description</th><th class="n">Amount</th><th></th></tr>'+L.map(x=>'<tr><td>'+x.date+'</td><td>'+esc(x.cat)+'</td><td>'+esc(x.desc||'')+'</td><td class="n">'+rs(x.amt)+'</td><td><button class="g" onclick="delGS('+x.id+')">Undo</button></td></tr>').join('')+'</table></div><h3>By category</h3><table>'+Object.keys(c).sort().map(k=>'<tr><td>'+esc(k)+'</td><td class="n">'+rs(c[k])+'</td></tr>').join('')+'</table>':'<p class="m">Nothing recorded.</p>')+
+ '<p>General spending: <b>'+rs(t)+'</b><br>Marketing spending: <b>'+rs(mk2)+'</b><br>Total spent: <b>'+rs(t+mk2)+'</b></p></div>'+
+ '<div class="box"><h2>Categories</h2><p class="m">One per line.</p><textarea id="gcl">'+esc(D.gcats.join('\n'))+'</textarea><div class="row"><button onclick="saveGC()">Save categories</button></div></div>'}
+function addGS(){const d=$('gd').value,a=parseFloat($('ga').value),c=$('gc').value;if(!d||!c||!(a>0)){alert('Enter a date, a category and an amount above 0.');return}
+ D.gs.push({id:uid(),date:d,cat:c,desc:$('gt').value.trim(),amt:a});sv();msg='Added '+rs(a)+' under '+esc(c)+'.';R()}
+function delGS(id){if(confirm('Remove this entry?')){D.gs=D.gs.filter(x=>x.id!=id);sv();R()}}
+function saveGC(){const L=[];$('gcl').value.split('\n').forEach(x=>{x=x.trim();if(x&&!L.includes(x))L.push(x)});if(!L.length){alert('Add at least one category.');return}D.gcats=L;sv();msg='Categories saved.';R()}
+
+/* ---------- MANAGER: reports + cooks ---------- */
+function rpV(){return '<div class="box"><h2>Day report (Excel)</h2><p class="m">Sheets: marketing list (name × meal items), totals, marketer spending, general spending.</p><div class="row"><input id="rd" type="date" value="'+(RD||today())+'" onchange="RD=this.value"><button onclick="xDay($(\'rd\').value)">Download day</button></div></div>'+
+ '<div class="box"><h2>Month report (Excel)</h2><p class="m">Sheets: month summary by date, item totals, per-boarder totals, marketer spending, general spending, plus one sheet for every day.</p><div class="row"><input id="rmo" type="month" value="'+(RM||mk())+'" onchange="RM=this.value"><button onclick="xMonth($(\'rmo\').value)">Download month</button></div></div>'}
+function cooksBox(){return '<div class="box"><h2>Cooks</h2><p class="m">One name per line. Only these names can add egg/snack entries from the Cook tab, and only for today.</p><textarea id="ckl">'+esc(D.cooks.join('\n'))+'</textarea><div class="row"><button onclick="saveCooks()">Save cooks</button></div></div>'}
+function saveCooks(){const L=[];$('ckl').value.split('\n').forEach(x=>{x=x.trim();if(x&&!L.includes(x))L.push(x)});D.cooks=L;sv();msg='Cook list saved.';R()}
+
+$('app').innerHTML='<div class="box"><p class="m">Connecting…</p></div>';cloudStart().then(init);
+</script></body></html>
