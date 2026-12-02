@@ -29,7 +29,7 @@ label.ck{display:flex;gap:10px;align-items:center;font-weight:normal;margin:6px 
 const NAME='Meghnad Saha Abasan 1 Hostel Mess',K='msa1_mess_v2',S=[['b','Breakfast'],['l','Lunch'],['d','Dinner']],WK=[1,2,3,4,5,6,0],DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 let D=fix(ld()),V='b',admin=false,T='bal',OD='',OB='',MK='',BN='',msg='',WM='',WD=1,SD='',XB='',XD='',FH=null,FS=0,RC=null,SN=[],ft;
 function ld(){for(const k of[K,'hostelmess_v1']){try{const x=JSON.parse(localStorage.getItem(k));if(x&&x.boarders)return x}catch(e){}}return{pw:null,pwM:'',nid:1,boarders:[],dep:[],orders:{}}}
-function fix(x){x.nid=x.nid||1;x.menus=x.menus||{};x.wm=x.wm||{};x.extras=x.extras||[];x.xitems=x.xitems||[{n:'Egg',p:10}];x.mgr=x.mgr||{};x.orders=x.orders||{};x.dep=x.dep||[];x.boarders=x.boarders||[];x.low=x.low==null?100:x.low;x.cooks=x.cooks||[];x.msec=x.msec||['Vegetables','Fish / Meat','Rice / Grocery','Others'];x.trips=x.trips||{};x.gs=x.gs||[];x.adj=x.adj||[];x.leaves=x.leaves||[];x.settled=x.settled||{};x.gcats=x.gcats||['Rice','Grocery','Gas / fuel','Vegetables','Repairs','Salary','Other'];const aa=v=>[].concat(v||[]);for(const d in x.orders)for(const i in x.orders[d]){const o=x.orders[d][i];if(o&&o.g){const gg={name:'Guest'};let any=0;S.forEach(([s])=>{gg[s]=o.g[s]?aa(o[s]):[];if(gg[s].length)any=1});if(any)o.gu=gg;delete o.g}}return x}
+function fix(x){x.nid=x.nid||1;x.menus=x.menus||{};x.wm=x.wm||{};x.extras=x.extras||[];x.xitems=x.xitems||[{n:'Egg',p:10}];x.mgr=x.mgr||{};x.orders=x.orders||{};x.dep=x.dep||[];x.boarders=x.boarders||[];x.low=x.low==null?100:x.low;x.cooks=x.cooks||[];x.msec=x.msec||['Vegetables','Fish / Meat','Rice / Grocery','Others'];x.trips=x.trips||{};x.gs=x.gs||[];x.adj=x.adj||[];x.settled=x.settled||{};x.gcats=x.gcats||['Rice','Grocery','Gas / fuel','Vegetables','Repairs','Salary','Other'];const aa=v=>[].concat(v||[]);for(const d in x.orders)for(const i in x.orders[d]){const o=x.orders[d][i];if(o&&o.g){const gg={name:'Guest'};let any=0;S.forEach(([s])=>{gg[s]=o.g[s]?aa(o[s]):[];if(gg[s].length)any=1});if(any)o.gu=gg;delete o.g}}return x}
 function ls(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
 function sv(f){const j=JSON.stringify(D);try{localStorage.setItem(K,j)}catch(e){alert('Could not save in the browser! Download a backup now.')}kvset('main',j);kvset('snap:'+today(),j);clearTimeout(ft);ft=setTimeout(fileWrite,400);push(f)}
 
@@ -86,35 +86,6 @@ async function cloudStart(){
  setInterval(poll,8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})}
 const badge=()=>{const e=$('sy');if(e)e.textContent=SY==1?'● Online':SY==2?'○ Offline – changes may not save':''};
 document.addEventListener('input',()=>{DIRTY=true},true);document.addEventListener('change',()=>{DIRTY=true},true);
-
-/* ===== LEAVE: meals switched off automatically ===== */
-const onLeave=(id,d)=>D.leaves.some(l=>l.b==id&&l.from<=d&&d<=l.to);
-const lvTxt=l=>l.from==l.to?fdate(l.from):fdate(l.from)+' to '+fdate(l.to);
-function leaveBox(b){const t=today(),n=tmr(),L=D.leaves.filter(l=>l.b==b.id&&l.to>=t).sort((a,c)=>a.from<c.from?-1:a.from>c.from?1:0);
- return '<div class="box"><h2>Going home or away?</h2><p class="m">Add your leave dates once. Meals are switched off automatically on those days: you do not need to choose each day and you are not charged. Back early? Tap “I’m back”.</p>'+
- (L.length?'<table>'+L.map(l=>'<tr><td>'+lvTxt(l)+'</td><td><button class="g" onclick="cancelLeave('+l.id+')">'+(l.from>t?'Cancel':'I’m back')+'</button></td></tr>').join('')+'</table>':'')+
- '<label for="lf">First day with no meals</label><input id="lf" type="date" min="'+n+'" value="'+n+'"><label for="lt">Last day with no meals</label><input id="lt" type="date" min="'+n+'" value="'+n+'"><div class="row"><button onclick="saveLeave('+b.id+')">Save leave</button></div></div>'}
-function saveLeave(id){const f=$('lf').value,t=$('lt').value,n=tmr();
- if(!f||!t){alert('Pick both dates.');return}
- if(f<n){alert('The first day must be tomorrow or later. For earlier dates ask the manager.');return}
- if(t<f){alert('The last day cannot be before the first day.');return}
- if((new Date(t)-new Date(f))/864e5>120){alert('A leave can be 120 days at most.');return}
- D.leaves.push({id:uid(),b:id,from:f,to:t,by:'boarder',at:Date.now()});sv();
- const kept=Object.keys(D.orders).filter(d=>d>=f&&d<=t&&D.orders[d][id]).length;
- msg='Leave saved. No meals from '+fdate(f)+' to '+fdate(t)+'.'+(kept?' You had already chosen meals on '+kept+' of these days. Ask the manager to clear them.':'');R()}
-function cancelLeave(id){const l=D.leaves.find(x=>x.id==id);if(!l)return;const t=today();
- if(l.from>t){if(!confirm('Cancel this leave?'))return;D.leaves=D.leaves.filter(x=>x.id!=id)}
- else{if(!confirm('Mark yourself as back? Meals switch on again from tomorrow.'))return;l.to=t}
- sv();msg='Done.';R()}
-function leaveMgr(){const t=today(),L=D.leaves.filter(l=>l.to>=t).sort((a,c)=>a.from<c.from?-1:a.from>c.from?1:0);
- return '<div class="box"><h2>Leave (meals off automatically)</h2><p class="m">Boarders can add their own leave from their page. You can also add or remove it here. On leave days nobody needs to choose and nothing is charged.</p>'+
- '<label for="lmb">Boarder</label><select id="lmb">'+D.boarders.map(b=>'<option value="'+b.id+'">'+esc(b.name)+'</option>').join('')+'</select><label for="lmf">First day with no meals</label><input id="lmf" type="date" value="'+tmr()+'"><label for="lmt">Last day with no meals</label><input id="lmt" type="date" value="'+tmr()+'"><div class="row"><button onclick="saveLeaveM()">Add leave</button></div>'+
- (L.length?'<div class="tw"><table><tr><th>Boarder</th><th>Dates</th><th></th></tr>'+L.map(l=>'<tr><td>'+esc(bn(l.b))+'</td><td>'+lvTxt(l)+'</td><td><button class="g" onclick="delLeave('+l.id+')">Remove</button></td></tr>').join('')+'</table></div>':'<p class="m">No current or upcoming leave.</p>')+'</div>'}
-function saveLeaveM(){const b=$('lmb').value,f=$('lmf').value,t=$('lmt').value;
- if(!b||!f||!t){alert('Pick the boarder and both dates.');return}
- if(t<f){alert('The last day cannot be before the first day.');return}
- D.leaves.push({id:uid(),b:+b,from:f,to:t,by:'manager',at:Date.now()});sv();msg='Leave added for '+esc(bn(b))+'.';R()}
-function delLeave(id){if(!confirm('Remove this leave?'))return;D.leaves=D.leaves.filter(x=>x.id!=id);sv();R()}
 
 /* ===== MONTH-END SETTLEMENT ===== */
 let SM='',SX=[],SO='',CATS=[];
@@ -244,12 +215,11 @@ function boarderV(){const d=tmr(),b=D.boarders.find(x=>x.name.toLowerCase()==BN.
  else if(!S.some(([s])=>items(d,s).length))h+='<p class="m">Tomorrow’s menu is not set yet. Check with the manager.</p>';
  else{const o=(D.orders[d]||{})[b.id];
   if(o)h+='<p class="ok"><b>Your choice is saved and locked.</b> Only the manager can change it.</p><table>'+S.map(([s,l])=>'<tr><td>'+l+'</td><td>'+(A(o[s]).length?A(o[s]).map(x=>esc(lbl(x))+' — '+rs(x.p*qn(x))).join('<br>'):'<span class="m">Skipped</span>')+(o.gu&&A(o.gu[s]).length?'<br><i>Guest '+esc(o.gu.name)+': '+A(o.gu[s]).map(x=>esc(lbl(x))).join(', ')+'</i>':'')+'</td></tr>').join('')+'</table>';
-  else if(onLeave(b.id,d)){const lg=D.leaves.find(l=>l.b==b.id&&l.from<=d&&d<=l.to);h+='<p class="ok"><b>You are on leave tomorrow.</b> No meals are booked and nothing is charged.</p>'+(lg?'<div class="row"><button class="g" onclick="cancelLeave('+lg.id+')">I’m back, cancel this leave</button></div>':'')}
   else if(closed(d))h+='<p class="bad">Choices for this day are closed. The marketer has already gone to market. Ask the manager if you need a change.</p>';
   else{h+='<p class="m">Pick from each list. Use “Add another item” for more than one dish. You can choose only once. After you confirm, only the manager can change it.</p>';
    S.forEach(([s,l])=>{if(items(d,s).length)h+='<h3>'+l+'</h3>'+slotSel('p',s,d,[])});
    h+=guestBox('q',d,null)+'<div class="row"><button onclick="sub(\''+b.id+'\')">Confirm my choice</button></div>'}}
- h+='</div>';if(b)h+=leaveBox(b);if(b&&D.xitems.length)h+=xBox(b);return h}
+ h+='</div>';if(b&&D.xitems.length)h+=xBox(b);return h}
 function sub(id){const d=tmr();if(closed(d)){msg='Choices are closed. The marketer has already gone to market.';R();return}const o=readOrder('p','q',d,{});if(!o)return;const t=ordCost(o),any=S.some(([s])=>o[s].length||(o.gu&&o.gu[s].length));
  if(!confirm(any?'Confirm? Total '+rs(t)+(o.gu?' (includes guest '+o.gu.name+')':'')+'. You cannot change this later.':'You chose no meals. Confirm skipping all meals tomorrow?'))return;
  (D.orders[d]=D.orders[d]||{})[id]=o;sv();msg='Saved. Thank you, '+esc(bn(id))+'.';BN='';R()}
@@ -316,10 +286,9 @@ function delX(id){if(confirm('Remove this entry?')){D.extras=D.extras.filter(x=>
 function saveXL(){const L=[];for(const ln of $('xlt').value.split('\n')){if(!ln.trim())continue;const i=ln.lastIndexOf(','),v=parseFloat(ln.slice(i+1));if(i<1||isNaN(v)){alert('Fix this line (use name, price):\n'+ln);return}L.push({n:ln.slice(0,i).trim(),p:v})}D.xitems=L;sv();msg='Price list saved.';R()}
 
 /* marketing count */
-function mkt(){const d=MK||tmr(),os=D.orders[d]||{},ids=D.boarders.map(b=>b.id),ch=ids.filter(i=>os[i]),pend=D.boarders.filter(b=>!os[b.id]&&!onLeave(b.id,d)),lv=D.boarders.filter(b=>!os[b.id]&&onLeave(b.id,d));
+function mkt(){const d=MK||tmr(),os=D.orders[d]||{},ids=D.boarders.map(b=>b.id),ch=ids.filter(i=>os[i]),pend=D.boarders.filter(b=>!os[b.id]);
  let h='<div class="box"><h2>Marketing count</h2><p class="m">'+NAME+'</p><div class="noprint"><label for="kd">Date</label><input id="kd" type="date" value="'+d+'" onchange="MK=this.value;R()"></div><p><b>'+new Date(d+'T00:00').toDateString()+'</b></p>'+tripBox(d);
  if(pend.length)h+='<div class="note">'+pend.length+' of '+ids.length+' boarders have not chosen yet, so counts may still increase.<span class="noprint"> Not chosen: '+pend.map(b=>esc(b.name)).join(', ')+'</span></div>';
- if(lv.length)h+='<p class="m">On leave, no meals: '+lv.map(b=>esc(b.name)).join(', ')+'.</p>';
  h+='<p>Boarders who chose: <b>'+ch.length+'</b>. Eating at least one meal: <b>'+ch.filter(i=>S.some(([s])=>A(os[i][s]).length)).length+'</b>.</p>';
  S.forEach(([s,l])=>{const c={};let pe=0,gs=0;ch.forEach(i=>{const o=os[i],a=A(o[s]),ga=o.gu?A(o.gu[s]):[];if(a.length)pe++;if(ga.length)gs++;a.concat(ga).forEach(x=>{const e=c[x.n]=c[x.n]||{n:0,q:0,pc:0};e.n++;e.q+=qn(x);if(x.pc)e.pc=1})});const k=Object.keys(c);
   h+='<h3>'+l+': '+(pe+gs)+' people'+(gs?' (includes '+gs+' guest'+(gs>1?'s':'')+')':'')+'</h3>'+(k.length?'<table>'+k.map(n=>'<tr><td>'+esc(n)+'</td><td class="n"><b>'+(c[n].pc?c[n].q+' pcs</b> <span class="m">('+c[n].n+' people)</span>':c[n].n+'</b>')+'</td></tr>').join('')+'</table>':'<p class="m">Nobody.</p>')});
@@ -343,10 +312,10 @@ function delO(){delete D.menus[$('sd').value];sv();msg='Back to the weekly menu.
 
 /* orders */
 function ord(){const d=OD||tmr();let h='<div class="box"><h2>Change a boarder’s choice</h2><label for="od">Date</label><input id="od" type="date" value="'+d+'" onchange="OD=this.value;R()">';
- h+='<label for="ob">Boarder</label><select id="ob" onchange="OB=this.value;R()"><option value="">Select boarder</option>'+D.boarders.map(b=>'<option value="'+b.id+'"'+(OB==b.id?' selected':'')+'>'+esc(b.name)+((D.orders[d]||{})[b.id]?' ✓':'')+(onLeave(b.id,d)?' (on leave)':'')+'</option>').join('')+'</select><p class="m">✓ = already chose.</p>';
+ h+='<label for="ob">Boarder</label><select id="ob" onchange="OB=this.value;R()"><option value="">Select boarder</option>'+D.boarders.map(b=>'<option value="'+b.id+'"'+(OB==b.id?' selected':'')+'>'+esc(b.name)+((D.orders[d]||{})[b.id]?' ✓':'')+'</option>').join('')+'</select><p class="m">✓ = already chose.</p>';
  if(OB){const cur=(D.orders[d]||{})[OB]||{};S.forEach(([s,l])=>h+='<h3>'+l+'</h3>'+slotSel('e',s,d,cur[s]));
   h+=guestBox('f',d,cur.gu)+'<div class="row"><button onclick="saveOrd()">Save change</button><button class="r" onclick="clrOrd()">Clear order</button></div>'}
- return h+'</div>'+leaveMgr()}
+ return h+'</div>'}
 function saveOrd(){const d=OD||tmr(),old=(D.orders[d]||{})[OB]||{},o=readOrder('e','f',d,old);if(!o)return;(D.orders[d]=D.orders[d]||{})[OB]=o;sv();msg='Order updated.';R()}
 function clrOrd(){const d=OD||tmr();if(D.orders[d]){delete D.orders[d][OB];sv()}msg='Order cleared.';R()}
 
