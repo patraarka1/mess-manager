@@ -29,7 +29,7 @@ label.ck{display:flex;gap:10px;align-items:center;font-weight:normal;margin:6px 
 const NAME='Meghnad Saha Abasan 1 Hostel Mess',K='msa1_mess_v2',S=[['b','Breakfast'],['l','Lunch'],['d','Dinner']],WK=[1,2,3,4,5,6,0],DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 let D=fix(ld()),V='b',admin=false,T='bal',OD='',OB='',MK='',BN='',msg='',WM='',WD=1,SD='',XB='',XD='',FH=null,FS=0,RC=null,SN=[],ft;
 function ld(){for(const k of[K,'hostelmess_v1']){try{const x=JSON.parse(localStorage.getItem(k));if(x&&x.boarders)return x}catch(e){}}return{pw:null,pwM:'',nid:1,boarders:[],dep:[],orders:{}}}
-function fix(x){x.nid=x.nid||1;x.menus=x.menus||{};x.wm=x.wm||{};x.extras=x.extras||[];x.xitems=x.xitems||[{n:'Egg',p:10}];x.mgr=x.mgr||{};x.orders=x.orders||{};x.dep=x.dep||[];x.boarders=x.boarders||[];x.low=x.low==null?100:x.low;x.cooks=x.cooks||[];x.msec=x.msec||['Vegetables','Fish / Meat','Rice / Grocery','Others'];x.trips=x.trips||{};x.gs=x.gs||[];x.gcats=x.gcats||['Rice','Grocery','Gas / fuel','Vegetables','Repairs','Salary','Other'];const aa=v=>[].concat(v||[]);for(const d in x.orders)for(const i in x.orders[d]){const o=x.orders[d][i];if(o&&o.g){const gg={name:'Guest'};let any=0;S.forEach(([s])=>{gg[s]=o.g[s]?aa(o[s]):[];if(gg[s].length)any=1});if(any)o.gu=gg;delete o.g}}return x}
+function fix(x){x.nid=x.nid||1;x.menus=x.menus||{};x.wm=x.wm||{};x.extras=x.extras||[];x.xitems=x.xitems||[{n:'Egg',p:10}];x.mgr=x.mgr||{};x.orders=x.orders||{};x.dep=x.dep||[];x.boarders=x.boarders||[];x.low=x.low==null?100:x.low;x.cooks=x.cooks||[];x.msec=x.msec||['Vegetables','Fish / Meat','Rice / Grocery','Others'];x.trips=x.trips||{};x.gs=x.gs||[];x.adj=x.adj||[];x.leaves=x.leaves||[];x.settled=x.settled||{};x.gcats=x.gcats||['Rice','Grocery','Gas / fuel','Vegetables','Repairs','Salary','Other'];const aa=v=>[].concat(v||[]);for(const d in x.orders)for(const i in x.orders[d]){const o=x.orders[d][i];if(o&&o.g){const gg={name:'Guest'};let any=0;S.forEach(([s])=>{gg[s]=o.g[s]?aa(o[s]):[];if(gg[s].length)any=1});if(any)o.gu=gg;delete o.g}}return x}
 function ls(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
 function sv(f){const j=JSON.stringify(D);try{localStorage.setItem(K,j)}catch(e){alert('Could not save in the browser! Download a backup now.')}kvset('main',j);kvset('snap:'+today(),j);clearTimeout(ft);ft=setTimeout(fileWrite,400);push(f)}
 
@@ -48,7 +48,7 @@ function mg(b,m,t){
  if(isO(m)&&isO(t)){b=isO(b)?b:{};const o={};new Set([...Object.keys(m),...Object.keys(t)]).forEach(k=>{const v=mg(b[k],m[k],t[k]);if(v!==undefined)o[k]=v});return o}
  return m}
 async function sb(url,opt){const c=new AbortController(),tm=setTimeout(()=>c.abort(),10000);
- try{const r=await fetch(url,Object.assign({headers:HD,signal:c.signal,cache:'no-store'},opt));if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(tm)}}
+ try{const r=await fetch(url,Object.assign({headers:HD,signal:c.signal,cache:'no-store'},opt));if(!r.ok)throw new Error('HTTP '+r.status);const tx=await r.text();return tx?JSON.parse(tx):[]}finally{clearTimeout(tm)}}
 async function rget(){const a=await sb(EP+'?id=eq.1&select=data,version');if(!a.length)throw new Error('row missing');return{t:a[0].data,v:a[0].version}}
 async function rver(){const a=await sb(EP+'?id=eq.1&select=version');if(!a.length)throw new Error('row missing');return a[0].version}
 async function rput(v,txt){const a=await sb(EP+'?id=eq.1&version=eq.'+v+'&select=version',{method:'PATCH',headers:Object.assign({Prefer:'return=representation'},HD),body:JSON.stringify({data:txt,version:v+1})});return a.length>0}
@@ -58,7 +58,7 @@ async function push(f){
  PUSHING=1;let failed=false,changed=false;
  try{do{QUEUED=false;const force=QF;QF=false;let done=false;
   for(let n=0;n<8&&!done;n++){
-   const snap=JSON.stringify(D),mine=JSON.parse(snap),c=await rget();let out;
+   const snap=JSON.stringify(D),mine=JSON.parse(snap),c=await rget();let out;if(c.t)dailySnap(c.t);
    if(force)out=snap;
    else if(!c.t){if(BASE){adopt(c);changed=true;UNSENT=false;done=true;break}out=snap}
    else if(!BASE){adopt(c);changed=true;UNSENT=false;done=true;break}
@@ -86,6 +86,99 @@ async function cloudStart(){
  setInterval(poll,8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})}
 const badge=()=>{const e=$('sy');if(e)e.textContent=SY==1?'● Online':SY==2?'○ Offline – changes may not save':''};
 document.addEventListener('input',()=>{DIRTY=true},true);document.addEventListener('change',()=>{DIRTY=true},true);
+
+/* ===== LEAVE: meals switched off automatically ===== */
+const onLeave=(id,d)=>D.leaves.some(l=>l.b==id&&l.from<=d&&d<=l.to);
+const lvTxt=l=>l.from==l.to?fdate(l.from):fdate(l.from)+' to '+fdate(l.to);
+function leaveBox(b){const t=today(),n=tmr(),L=D.leaves.filter(l=>l.b==b.id&&l.to>=t).sort((a,c)=>a.from<c.from?-1:a.from>c.from?1:0);
+ return '<div class="box"><h2>Going home or away?</h2><p class="m">Add your leave dates once. Meals are switched off automatically on those days: you do not need to choose each day and you are not charged. Back early? Tap “I’m back”.</p>'+
+ (L.length?'<table>'+L.map(l=>'<tr><td>'+lvTxt(l)+'</td><td><button class="g" onclick="cancelLeave('+l.id+')">'+(l.from>t?'Cancel':'I’m back')+'</button></td></tr>').join('')+'</table>':'')+
+ '<label for="lf">First day with no meals</label><input id="lf" type="date" min="'+n+'" value="'+n+'"><label for="lt">Last day with no meals</label><input id="lt" type="date" min="'+n+'" value="'+n+'"><div class="row"><button onclick="saveLeave('+b.id+')">Save leave</button></div></div>'}
+function saveLeave(id){const f=$('lf').value,t=$('lt').value,n=tmr();
+ if(!f||!t){alert('Pick both dates.');return}
+ if(f<n){alert('The first day must be tomorrow or later. For earlier dates ask the manager.');return}
+ if(t<f){alert('The last day cannot be before the first day.');return}
+ if((new Date(t)-new Date(f))/864e5>120){alert('A leave can be 120 days at most.');return}
+ D.leaves.push({id:uid(),b:id,from:f,to:t,by:'boarder',at:Date.now()});sv();
+ const kept=Object.keys(D.orders).filter(d=>d>=f&&d<=t&&D.orders[d][id]).length;
+ msg='Leave saved. No meals from '+fdate(f)+' to '+fdate(t)+'.'+(kept?' You had already chosen meals on '+kept+' of these days. Ask the manager to clear them.':'');R()}
+function cancelLeave(id){const l=D.leaves.find(x=>x.id==id);if(!l)return;const t=today();
+ if(l.from>t){if(!confirm('Cancel this leave?'))return;D.leaves=D.leaves.filter(x=>x.id!=id)}
+ else{if(!confirm('Mark yourself as back? Meals switch on again from tomorrow.'))return;l.to=t}
+ sv();msg='Done.';R()}
+function leaveMgr(){const t=today(),L=D.leaves.filter(l=>l.to>=t).sort((a,c)=>a.from<c.from?-1:a.from>c.from?1:0);
+ return '<div class="box"><h2>Leave (meals off automatically)</h2><p class="m">Boarders can add their own leave from their page. You can also add or remove it here. On leave days nobody needs to choose and nothing is charged.</p>'+
+ '<label for="lmb">Boarder</label><select id="lmb">'+D.boarders.map(b=>'<option value="'+b.id+'">'+esc(b.name)+'</option>').join('')+'</select><label for="lmf">First day with no meals</label><input id="lmf" type="date" value="'+tmr()+'"><label for="lmt">Last day with no meals</label><input id="lmt" type="date" value="'+tmr()+'"><div class="row"><button onclick="saveLeaveM()">Add leave</button></div>'+
+ (L.length?'<div class="tw"><table><tr><th>Boarder</th><th>Dates</th><th></th></tr>'+L.map(l=>'<tr><td>'+esc(bn(l.b))+'</td><td>'+lvTxt(l)+'</td><td><button class="g" onclick="delLeave('+l.id+')">Remove</button></td></tr>').join('')+'</table></div>':'<p class="m">No current or upcoming leave.</p>')+'</div>'}
+function saveLeaveM(){const b=$('lmb').value,f=$('lmf').value,t=$('lmt').value;
+ if(!b||!f||!t){alert('Pick the boarder and both dates.');return}
+ if(t<f){alert('The last day cannot be before the first day.');return}
+ D.leaves.push({id:uid(),b:+b,from:f,to:t,by:'manager',at:Date.now()});sv();msg='Leave added for '+esc(bn(b))+'.';R()}
+function delLeave(id){if(!confirm('Remove this leave?'))return;D.leaves=D.leaves.filter(x=>x.id!=id);sv();R()}
+
+/* ===== MONTH-END SETTLEMENT ===== */
+let SM='',SX=[],SO='',CATS=[];
+const pct=f=>(f>=1?'+':'−')+(Math.abs(f-1)*100).toFixed(2)+'%',sg=v=>(v>0?'+ ':v<0?'− ':'')+rs(Math.abs(v));
+function stl(m){
+ const trips=Object.keys(D.trips).filter(k=>k.startsWith(m)),mk2=rn(trips.reduce((a,k)=>a+tripSp(D.trips[k]),0)),open=trips.filter(k=>D.trips[k].gone&&!D.trips[k].done).length,
+ gl=D.gs.filter(x=>inM(x.date,m)),cats=[...new Set(gl.map(x=>x.cat))],gsT=rn(gl.filter(x=>!SX.includes(x.cat)).reduce((a,x)=>a+x.amt,0)),
+ xb=rn(D.boarders.reduce((a,b)=>a+xS(b.id,m),0)),xc=rn(D.extras.filter(x=>!x.b&&inM(x.date,m)).reduce((a,x)=>a+x.amt,0)),
+ spent=rn(mk2+gsT),calc=rn(spent-xb-xc),target=SO!==''&&!isNaN(+SO)?rn(+SO):calc,
+ rows=D.boarders.map(b=>({b:b.id,name:b.name,meal:rn(mealS(b.id,m))})).filter(r=>r.meal>0),
+ M=rn(rows.reduce((a,r)=>a+r.meal,0)),f=M>0?target/M:1;
+ rows.forEach(r=>{r.adj=rn(r.meal*(f-1))});
+ const diff=rn(target-M),got=rn(rows.reduce((a,r)=>a+r.adj,0));
+ if(rows.length){let k=0;rows.forEach((r,i)=>{if(r.meal>rows[k].meal)k=i});rows[k].adj=rn(rows[k].adj+diff-got)}
+ rows.forEach(r=>{r.nm=rn(r.meal+r.adj);r.bal=rn(bal0(r.b));r.after=rn(r.bal-r.adj)});
+ return{m,mk2,open,cats,gl,gsT,xb,xc,spent,calc,target,M,f,diff,rows}}
+function msV(){const m=SM||mk(),m2=msg;msg='';
+ let h='<div class="box"><h2>Month-end settlement</h2><p class="m">During the month, meals are charged at the estimated menu prices. When all bills are in, this page shares the real cost fairly: every boarder’s meal charges change by the same percentage, and the difference is added to (or returned to) their balance. Egg and snack charges are not changed. Nobody has to calculate anything.</p>'+(m2?'<div class="note">'+m2+'</div>':'')+'<label for="smo">Month</label><input id="smo" type="month" value="'+m+'" onchange="SM=this.value;SX=[];SO=\'\';R()"></div>';
+ const st=D.settled[m];
+ if(st){const L=D.adj.filter(x=>x.st==m);
+  return h+'<div class="box"><h2>Settlement done for '+ml(m)+'</h2><p class="m">Applied on '+fdate(st.on)+'. Meal charges changed by '+pct(st.factor)+'. Meal cost shared: '+rs(st.total)+'.</p><div class="tw"><table><tr><th>Name</th><th class="n">Adjustment</th><th class="n">Balance now</th></tr>'+L.map(x=>'<tr><td>'+esc(bn(x.b))+'</td><td class="n">'+sg(x.amt)+'</td><td class="n">'+rs(bal0(x.b))+'</td></tr>').join('')+'</table></div><p class="m">+ means the boarder pays more. − means money goes back to the boarder.</p><div class="row"><button class="r" onclick="undoSt(\''+m+'\')">Undo this settlement</button></div></div>'}
+ const r=stl(m);CATS=r.cats;
+ h+='<div class="box"><h2>'+ml(m)+': cost to share</h2>';
+ if(r.open)h+='<div class="note bad">'+r.open+' market trip'+(r.open>1?'s are':' is')+' not finished yet. Spending may be incomplete.</div>';
+ if(r.cats.length)h+='<p class="m">Tick the general spendings that belong in the mess cost:</p>'+r.cats.map((c,i)=>'<label style="display:block"><input type="checkbox" '+(SX.includes(c)?'':'checked')+' onchange="togC('+i+')"> '+esc(c)+' — '+rs(rn(r.gl.filter(x=>x.cat==c).reduce((a,x)=>a+x.amt,0)))+'</label>').join('');
+ h+='<div class="tw"><table><tr><td>Marketing trips (actual spending)</td><td class="n">'+rs(r.mk2)+'</td></tr><tr><td>General spending ticked</td><td class="n">'+rs(r.gsT)+'</td></tr><tr><td>Less: egg and snack money (boarders + cash)</td><td class="n">− '+rs(r.xb+r.xc)+'</td></tr><tr><td><b>Meal cost to share</b></td><td class="n"><b>'+rs(r.calc)+'</b></td></tr></table></div>';
+ h+='<label for="so">Some bills not entered yet? Type the final meal cost here to use it instead</label><div class="row"><input id="so" type="number" step="any" min="0" value="'+esc(SO)+'" placeholder="'+r.calc+'"><button class="g" onclick="SO=$(\'so\').value;R()">Use this total</button>'+(SO!==''?'<button class="g" onclick="SO=\'\';R()">Back to calculated</button>':'')+'</div></div>';
+ h+='<div class="box"><h2>Result</h2>';
+ if(!r.rows.length||r.target<=0)return h+'<p class="m">'+(!r.rows.length?'No meals were charged in this month, so there is nothing to settle.':'The cost to share is zero or less, so there is nothing to settle.')+'</p></div>';
+ h+='<p>Meals billed so far (estimated prices): <b>'+rs(r.M)+'</b><br>Real meal cost to share: <b>'+rs(r.target)+'</b><br>Difference: <b>'+sg(r.diff)+'</b>. Every boarder’s meal charges change by <b>'+pct(r.f)+'</b>.</p>';
+ if(Math.abs(r.f-1)>.5)h+='<div class="note bad">The change is more than 50%. Please check the spendings above before applying.</div>';
+ h+='<div class="tw"><table><tr><th>Name</th><th class="n">Meals billed</th><th class="n">Adjustment</th><th class="n">Balance now</th><th class="n">Balance after</th></tr>'+r.rows.map(x=>'<tr><td>'+esc(x.name)+'</td><td class="n">'+rs(x.meal)+'</td><td class="n">'+sg(x.adj)+'</td><td class="n">'+rs(x.bal)+'</td><td class="n '+(x.after<D.low?'bad':'')+'">'+rs(x.after)+'</td></tr>').join('')+'</table></div><p class="m">+ means the boarder pays more. − means money goes back to the boarder.</p>';
+ return h+'<div class="row"><button onclick="applySt()">Apply settlement</button><button class="g" onclick="csvSt()">Download this table</button></div></div>'}
+function togC(i){const c=CATS[i];if(c==null)return;SX=SX.includes(c)?SX.filter(x=>x!=c):SX.concat(c);R()}
+function csvSt(){const m=SM||mk(),r=stl(m);dl('MSA1-settlement-'+m+'.csv',csv([[NAME],['Month-end settlement',ml(m)],['Meal cost to share',r.target],['Meals billed',r.M],['Change',pct(r.f)],[],['Name','Meals billed','Adjustment','Balance now','Balance after']].concat(r.rows.map(x=>[x.name,x.meal,x.adj,x.bal,x.after]))))}
+async function applySt(){const m=SM||mk();if(D.settled[m]){alert('Already applied for this month.');return}
+ let r=stl(m);if(!r.rows.length||r.target<=0){alert('Nothing to settle.');return}
+ if(!confirm('Apply the settlement for '+ml(m)+'?\n\nMeal charges change by '+pct(r.f)+'. '+r.rows.filter(x=>x.adj).length+' boarders get an adjustment. You can undo it later from this page.'))return;
+ await snapNow('before settlement');r=stl(m);if(D.settled[m]||!r.rows.length)return;
+ const dt=today();r.rows.forEach(x=>{if(x.adj)D.adj.push({id:uid(),m,b:x.b,amt:x.adj,date:dt,st:m,note:'Month-end settlement '+ml(m)})});
+ D.settled[m]={at:Date.now(),on:dt,total:r.target,factor:r.f};sv();msg='Settlement applied.';R()}
+async function undoSt(m){if(!confirm('Undo the settlement for '+ml(m)+'? All its adjustments will be removed.'))return;
+ await snapNow('before undo settlement');D.adj=D.adj.filter(x=>x.st!=m);delete D.settled[m];sv();msg='Settlement removed.';R()}
+
+/* ===== RESTORE POINTS (the manager’s way out of a mistake) ===== */
+const SNEP=SBURL.replace(/\/$/,'')+'/rest/v1/mess_snap';let RPL=null;
+async function snapSave(name,text){if(!CLOUD)return false;try{await sb(SNEP+'?on_conflict=name',{method:'POST',headers:Object.assign({Prefer:'resolution=ignore-duplicates,return=minimal'},HD),body:JSON.stringify({name,data:text})});return true}catch(e){return false}}
+async function snapNow(label,hourly){if(!CLOUD||!D.boarders.length)return false;const n=new Date(),p=v=>String(v).padStart(2,'0');return snapSave(today()+' '+p(n.getHours())+(hourly?'00':p(n.getMinutes()))+' '+label,JSON.stringify(D))}
+function dailySnap(t){let k='';try{k=localStorage.getItem('mess_snapd')||''}catch(e){}const d=today();if(k===d)return;try{localStorage.setItem('mess_snapd',d)}catch(e){}snapSave(d+' 0000 start of day',t)}
+async function loadRP(){if(!CLOUD){RPL='off';return}try{RPL=await sb(SNEP+'?select=name,made_at&order=made_at.desc&limit=60')}catch(e){RPL='err'}if(admin&&T=='bkt')R()}
+async function manSnap(){const ok=await snapNow('manual');msg=ok?'Restore point saved.':'Could not save. Check that the restore-points SQL was run in Supabase.';loadRP();R()}
+async function restRP(i){const p=Array.isArray(RPL)?RPL[i]:null;if(!p)return;
+ if(!confirm('Go back to this restore point?\n\n'+p.name+'\n\nEverything changed after it will be lost. A restore point of the current data is saved first, so you can undo this.'))return;
+ try{const a=await sb(SNEP+'?name=eq.'+encodeURIComponent(p.name)+'&select=data');if(!a.length)throw 0;const x=fix(JSON.parse(a[0].data));
+  await snapNow('before restore');x.pw=D.pw;x.pwM=D.pwM;x.mgr=D.mgr;D=x;sv(true);msg='Restored to: '+esc(p.name)+'.';loadRP();R()}
+ catch(e){alert('Could not restore. Check your internet and try again.')}}
+function rpBox(){let h='<div class="box"><h2>Restore points (undo for mistakes)</h2><p class="m">If something is deleted or changed by mistake, go back to an earlier copy stored online. Copies are saved automatically at the start of each day, when you log in (once an hour), and before a settlement or a restore. You can also save one yourself before doing something risky.</p><div class="row"><button onclick="manSnap()">Save a restore point now</button></div>';
+ if(RPL==null)h+='<p class="m">Loading…</p>';
+ else if(RPL==='off')h+='<p class="m">Not connected to the online database.</p>';
+ else if(RPL==='err')h+='<p class="bad">Restore points are not set up yet. Run the restore-points SQL once in Supabase (SQL Editor), then open this tab again.</p>';
+ else if(!RPL.length)h+='<p class="m">No restore points yet.</p>';
+ else h+='<div class="tw"><table>'+RPL.map((p,i)=>'<tr><td>'+esc(p.name)+'</td><td class="m">'+new Date(p.made_at).toLocaleString()+'</td><td><button class="g" onclick="restRP('+i+')">Restore</button></td></tr>').join('')+'</table></div>';
+ return h+'</div>'}
+
 /* browser database + file auto-save */
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('msa1',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 async function kvset(k,v){try{const db=await idb();db.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
@@ -116,7 +209,8 @@ const inM=(d,m)=>!m||d.startsWith(m);
 function mealS(id,m){let t=0;for(const d in D.orders){if(!inM(d,m))continue;const o=D.orders[d][id];if(o)t+=ordCost(o)}return t}
 const xS=(id,m)=>D.extras.filter(x=>x.b==id&&inM(x.date,m)).reduce((a,x)=>a+x.amt,0);
 const added=(id,m)=>D.dep.filter(x=>x.b==id&&inM(x.date,m)).reduce((a,x)=>a+x.amt,0);
-const bal0=id=>added(id)-mealS(id)-xS(id);
+const adjS=(id,m)=>D.adj.filter(x=>x.b==id&&inM(x.m,m)).reduce((a,x)=>a+x.amt,0);
+const bal0=id=>added(id)-mealS(id)-xS(id)-adjS(id);
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/csv'}));a.download=name;a.click()}
 const q=v=>'"'+String(v).replace(/"/g,'""')+'"',csv=r=>'\ufeff'+r.map(x=>x.map(q).join(',')).join('\n');
 const A=v=>Array.isArray(v)?v:v?[v]:[];
@@ -137,7 +231,7 @@ function readOrder(p,gp,d,old){const o={};S.forEach(([s])=>o[s]=readSl(p,s,d,old
  if(b&&b.style.display!='none'){const g={name:$(gp+'n').value.trim()};let any=false;S.forEach(([s])=>{g[s]=readSl(gp,s,d,old.gu&&old.gu[s]);if(g[s].length)any=true});
   if(any){if(!g.name){alert('Enter the guest’s name.');return null}o.gu=g}}return o}
 function R(){DIRTY=false;const sy=$('sy');if(sy)sy.textContent=SY==1?'● Online':SY==2?'○ Offline – changes may not save':'';$('tb').className=V=='b'?'':'g';$('tk').className=V=='k'?'':'g';$('tc').className=V=='c'?'':'g';$('tm').className=V=='m'?'':'g';$('app').innerHTML=V=='b'?boarderV():V=='k'?mkt():V=='c'?cookV():adminV();const i=document.querySelector('[autofocus]');if(i)i.focus()}
-function go(k){T=k;R();if(k=='bkt')kvkeys().then(a=>{SN=a.filter(x=>String(x).startsWith('snap:')).sort().reverse();R()})}
+function go(k){T=k;R();if(k=='bkt'){loadRP();kvkeys().then(a=>{SN=a.filter(x=>String(x).startsWith('snap:')).sort().reverse();R()})}}
 
 /* ---------- BOARDER ---------- */
 function boarderV(){const d=tmr(),b=D.boarders.find(x=>x.name.toLowerCase()==BN.trim().toLowerCase());
@@ -150,11 +244,12 @@ function boarderV(){const d=tmr(),b=D.boarders.find(x=>x.name.toLowerCase()==BN.
  else if(!S.some(([s])=>items(d,s).length))h+='<p class="m">Tomorrow’s menu is not set yet. Check with the manager.</p>';
  else{const o=(D.orders[d]||{})[b.id];
   if(o)h+='<p class="ok"><b>Your choice is saved and locked.</b> Only the manager can change it.</p><table>'+S.map(([s,l])=>'<tr><td>'+l+'</td><td>'+(A(o[s]).length?A(o[s]).map(x=>esc(lbl(x))+' — '+rs(x.p*qn(x))).join('<br>'):'<span class="m">Skipped</span>')+(o.gu&&A(o.gu[s]).length?'<br><i>Guest '+esc(o.gu.name)+': '+A(o.gu[s]).map(x=>esc(lbl(x))).join(', ')+'</i>':'')+'</td></tr>').join('')+'</table>';
+  else if(onLeave(b.id,d)){const lg=D.leaves.find(l=>l.b==b.id&&l.from<=d&&d<=l.to);h+='<p class="ok"><b>You are on leave tomorrow.</b> No meals are booked and nothing is charged.</p>'+(lg?'<div class="row"><button class="g" onclick="cancelLeave('+lg.id+')">I’m back, cancel this leave</button></div>':'')}
   else if(closed(d))h+='<p class="bad">Choices for this day are closed. The marketer has already gone to market. Ask the manager if you need a change.</p>';
   else{h+='<p class="m">Pick from each list. Use “Add another item” for more than one dish. You can choose only once. After you confirm, only the manager can change it.</p>';
    S.forEach(([s,l])=>{if(items(d,s).length)h+='<h3>'+l+'</h3>'+slotSel('p',s,d,[])});
    h+=guestBox('q',d,null)+'<div class="row"><button onclick="sub(\''+b.id+'\')">Confirm my choice</button></div>'}}
- h+='</div>';if(b&&D.xitems.length)h+=xBox(b);return h}
+ h+='</div>';if(b)h+=leaveBox(b);if(b&&D.xitems.length)h+=xBox(b);return h}
 function sub(id){const d=tmr();if(closed(d)){msg='Choices are closed. The marketer has already gone to market.';R();return}const o=readOrder('p','q',d,{});if(!o)return;const t=ordCost(o),any=S.some(([s])=>o[s].length||(o.gu&&o.gu[s].length));
  if(!confirm(any?'Confirm? Total '+rs(t)+(o.gu?' (includes guest '+o.gu.name+')':'')+'. You cannot change this later.':'You chose no meals. Confirm skipping all meals tomorrow?'))return;
  (D.orders[d]=D.orders[d]||{})[id]=o;sv();msg='Saved. Thank you, '+esc(bn(id))+'.';BN='';R()}
@@ -174,7 +269,7 @@ function setPw(){const a=$('p1').value,n=$('mn')?$('mn').value.trim():null;
  if(D.pw&&hs(a)==D.pw){alert('Choose a password different from the old one.');return}
  if(!D.pw&&RC&&!confirm('Saved data exists in this browser and will be replaced. Continue without restoring?'))return;
  D.pw=hs(a);D.pwM=mk();if(n)D.mgr[mk()]=n;admin=true;sv();msg='Saved.';R()}
-function login(){if(hs($('lp').value)==D.pw){admin=true;if(FS==2)reconnect();R()}else{msg='Wrong password.';R()}}
+function login(){if(hs($('lp').value)==D.pw){admin=true;snapNow('login',true);if(FS==2)reconnect();R()}else{msg='Wrong password.';R()}}
 function out(){bkp(true);admin=false;R()}
 async function wipe(){if(prompt('This deletes ALL records. A backup file will download first.\nType ERASE to continue.')!=='ERASE')return;
  bkp(true);try{localStorage.removeItem(K);localStorage.removeItem('hostelmess_v1')}catch(e){}
@@ -183,17 +278,17 @@ function adminV(){const m=msg;msg='';
  if(!D.pw)return pwForm('Set up: manager and password','Choose a password only the manager knows.');
  if(!admin)return '<div class="box"><h2>Manager login</h2><label for="lp">Password</label><input id="lp" type="password" autofocus onkeydown="if(event.key==\'Enter\')login()"><div class="row"><button onclick="login()">Log in</button></div><p class="m">Forgot the password? Ask the person who set up the database to reset it.</p>'+(m?'<p class="bad">'+m+'</p>':'')+'</div>';
  if(D.pwM!==mk())return pwForm('New month: new manager and password','The password changes every month. Enter the new manager’s name and a different password.');
- const tabs=[['bal','Balances'],['add','Add money'],['xt','Extras'],['menu','Menu'],['ord','Orders'],['gs','Spendings'],['mtr','Market trips'],['rp','Reports'],['bo','Boarders'],['bkt','Backup'],['set','Settings']];
+ const tabs=[['bal','Balances'],['add','Add money'],['xt','Extras'],['menu','Menu'],['ord','Orders'],['gs','Spendings'],['mtr','Market trips'],['rp','Reports'],['bo','Boarders'],['ms','Month-end'],['bkt','Backup'],['set','Settings']];
  const age=Date.now()-Math.max(D.lastBackup||0,D.lastFile||0);let w='';
  if(FS==2)w='<div class="note bad">Auto-save file is paused. <button onclick="reconnect()">Reconnect</button></div>';
  else if(D.boarders.length&&age>864e5)w='<div class="note">'+(D.lastBackup||D.lastFile?'No backup for '+Math.floor(age/36e5)+' hours. ':'No backup has been saved yet. ')+'<button onclick="bkp()">Download backup now</button></div>';
- return '<p class="m">Manager for '+ml(mk())+': <b>'+esc(D.mgr[mk()]||'—')+'</b></p><div class="tabs">'+tabs.map(([k,l])=>'<button class="'+(T==k?'':'g')+'" onclick="go(\''+k+'\')">'+l+'</button>').join('')+'<button class="g" onclick="out()">Log out + backup</button></div>'+w+(m?'<div class="note">'+m+'</div>':'')+({bal,add,xt,menu,ord,gs:gsV,mtr:mtV,rp:rpV,bo,bkt:bkT,set}[T]())}
+ return '<p class="m">Manager for '+ml(mk())+': <b>'+esc(D.mgr[mk()]||'—')+'</b></p><div class="tabs">'+tabs.map(([k,l])=>'<button class="'+(T==k?'':'g')+'" onclick="go(\''+k+'\')">'+l+'</button>').join('')+'<button class="g" onclick="out()">Log out + backup</button></div>'+w+(m?'<div class="note">'+m+'</div>':'')+({bal,add,xt,menu,ord,gs:gsV,mtr:mtV,rp:rpV,bo,ms:msV,bkt:bkT,set}[T]())}
 
-function bal(){let tot=0,h='<div class="box"><h2>Remaining balance</h2><div class="tw"><table><tr><th>Name</th><th>Room</th><th class="n">Added</th><th class="n">Meals</th><th class="n">Extras</th><th class="n">Remaining</th></tr>';
- D.boarders.forEach(b=>{const r=bal0(b.id);tot+=r;h+='<tr><td>'+esc(b.name)+'</td><td>'+esc(b.room||'')+'</td><td class="n">'+rs(added(b.id))+'</td><td class="n">'+rs(mealS(b.id))+'</td><td class="n">'+rs(xS(b.id))+'</td><td class="n '+(r<D.low?'bad':'')+'">'+rs(r)+'</td></tr>'});
+function bal(){let tot=0,h='<div class="box"><h2>Remaining balance</h2><div class="tw"><table><tr><th>Name</th><th>Room</th><th class="n">Added</th><th class="n">Meals</th><th class="n">Extras</th><th class="n">Adjust</th><th class="n">Remaining</th></tr>';
+ D.boarders.forEach(b=>{const r=bal0(b.id);tot+=r;h+='<tr><td>'+esc(b.name)+'</td><td>'+esc(b.room||'')+'</td><td class="n">'+rs(added(b.id))+'</td><td class="n">'+rs(mealS(b.id))+'</td><td class="n">'+rs(xS(b.id))+'</td><td class="n">'+rs(adjS(b.id))+'</td><td class="n '+(r<D.low?'bad':'')+'">'+rs(r)+'</td></tr>'});
  return h+'</table></div><p class="m">Red = below '+rs(D.low)+'. Total held for boarders: '+rs(tot)+'</p><button class="g" onclick="rep(\'\')">Download full report (CSV)</button></div>'}
-function rep(m){const r=[[NAME],['Report',m?ml(m):'All time'],['Manager',m?(D.mgr[m]||''):Object.keys(D.mgr).sort().map(k=>k+': '+D.mgr[k]).join('; ')],[],['Name','Room','Added','Meals','Extras','Balance now']];
- D.boarders.forEach(b=>r.push([b.name,b.room||'',added(b.id,m),mealS(b.id,m),xS(b.id,m),bal0(b.id)]));
+function rep(m){const r=[[NAME],['Report',m?ml(m):'All time'],['Manager',m?(D.mgr[m]||''):Object.keys(D.mgr).sort().map(k=>k+': '+D.mgr[k]).join('; ')],[],['Name','Room','Added','Meals','Extras','Adjustment','Balance now']];
+ D.boarders.forEach(b=>r.push([b.name,b.room||'',added(b.id,m),mealS(b.id,m),xS(b.id,m),adjS(b.id,m),bal0(b.id)]));
  r.push([],['MONEY ADDED'],['Date','Name','Amount','Note']);D.dep.filter(x=>inM(x.date,m)).forEach(x=>r.push([x.date,bn(x.b),x.amt,x.note||'']));
  r.push([],['MEALS'],['Date','Name','Meal','Item','Price','Charged to']);Object.keys(D.orders).sort().filter(d=>inM(d,m)).forEach(d=>{for(const id in D.orders[d]){const o=D.orders[d][id];S.forEach(([s,l])=>{A(o[s]).forEach(x=>r.push([d,bn(id),l,lbl(x),x.p*qn(x),bn(id)]));if(o.gu)A(o.gu[s]).forEach(x=>r.push([d,o.gu.name,l,lbl(x),x.p*qn(x),bn(id)]))})}});
  r.push([],['EXTRAS'],['Date','Name','Item','Qty','Amount']);D.extras.filter(x=>inM(x.date,m)).forEach(x=>r.push([x.date,x.b?bn(x.b):'Guest / cash',x.item,x.qty,x.amt]));
@@ -221,9 +316,10 @@ function delX(id){if(confirm('Remove this entry?')){D.extras=D.extras.filter(x=>
 function saveXL(){const L=[];for(const ln of $('xlt').value.split('\n')){if(!ln.trim())continue;const i=ln.lastIndexOf(','),v=parseFloat(ln.slice(i+1));if(i<1||isNaN(v)){alert('Fix this line (use name, price):\n'+ln);return}L.push({n:ln.slice(0,i).trim(),p:v})}D.xitems=L;sv();msg='Price list saved.';R()}
 
 /* marketing count */
-function mkt(){const d=MK||tmr(),os=D.orders[d]||{},ids=D.boarders.map(b=>b.id),ch=ids.filter(i=>os[i]),pend=D.boarders.filter(b=>!os[b.id]);
+function mkt(){const d=MK||tmr(),os=D.orders[d]||{},ids=D.boarders.map(b=>b.id),ch=ids.filter(i=>os[i]),pend=D.boarders.filter(b=>!os[b.id]&&!onLeave(b.id,d)),lv=D.boarders.filter(b=>!os[b.id]&&onLeave(b.id,d));
  let h='<div class="box"><h2>Marketing count</h2><p class="m">'+NAME+'</p><div class="noprint"><label for="kd">Date</label><input id="kd" type="date" value="'+d+'" onchange="MK=this.value;R()"></div><p><b>'+new Date(d+'T00:00').toDateString()+'</b></p>'+tripBox(d);
  if(pend.length)h+='<div class="note">'+pend.length+' of '+ids.length+' boarders have not chosen yet, so counts may still increase.<span class="noprint"> Not chosen: '+pend.map(b=>esc(b.name)).join(', ')+'</span></div>';
+ if(lv.length)h+='<p class="m">On leave, no meals: '+lv.map(b=>esc(b.name)).join(', ')+'.</p>';
  h+='<p>Boarders who chose: <b>'+ch.length+'</b>. Eating at least one meal: <b>'+ch.filter(i=>S.some(([s])=>A(os[i][s]).length)).length+'</b>.</p>';
  S.forEach(([s,l])=>{const c={};let pe=0,gs=0;ch.forEach(i=>{const o=os[i],a=A(o[s]),ga=o.gu?A(o.gu[s]):[];if(a.length)pe++;if(ga.length)gs++;a.concat(ga).forEach(x=>{const e=c[x.n]=c[x.n]||{n:0,q:0,pc:0};e.n++;e.q+=qn(x);if(x.pc)e.pc=1})});const k=Object.keys(c);
   h+='<h3>'+l+': '+(pe+gs)+' people'+(gs?' (includes '+gs+' guest'+(gs>1?'s':'')+')':'')+'</h3>'+(k.length?'<table>'+k.map(n=>'<tr><td>'+esc(n)+'</td><td class="n"><b>'+(c[n].pc?c[n].q+' pcs</b> <span class="m">('+c[n].n+' people)</span>':c[n].n+'</b>')+'</td></tr>').join('')+'</table>':'<p class="m">Nobody.</p>')});
@@ -247,10 +343,10 @@ function delO(){delete D.menus[$('sd').value];sv();msg='Back to the weekly menu.
 
 /* orders */
 function ord(){const d=OD||tmr();let h='<div class="box"><h2>Change a boarder’s choice</h2><label for="od">Date</label><input id="od" type="date" value="'+d+'" onchange="OD=this.value;R()">';
- h+='<label for="ob">Boarder</label><select id="ob" onchange="OB=this.value;R()"><option value="">Select boarder</option>'+D.boarders.map(b=>'<option value="'+b.id+'"'+(OB==b.id?' selected':'')+'>'+esc(b.name)+((D.orders[d]||{})[b.id]?' ✓':'')+'</option>').join('')+'</select><p class="m">✓ = already chose.</p>';
+ h+='<label for="ob">Boarder</label><select id="ob" onchange="OB=this.value;R()"><option value="">Select boarder</option>'+D.boarders.map(b=>'<option value="'+b.id+'"'+(OB==b.id?' selected':'')+'>'+esc(b.name)+((D.orders[d]||{})[b.id]?' ✓':'')+(onLeave(b.id,d)?' (on leave)':'')+'</option>').join('')+'</select><p class="m">✓ = already chose.</p>';
  if(OB){const cur=(D.orders[d]||{})[OB]||{};S.forEach(([s,l])=>h+='<h3>'+l+'</h3>'+slotSel('e',s,d,cur[s]));
   h+=guestBox('f',d,cur.gu)+'<div class="row"><button onclick="saveOrd()">Save change</button><button class="r" onclick="clrOrd()">Clear order</button></div>'}
- return h+'</div>'}
+ return h+'</div>'+leaveMgr()}
 function saveOrd(){const d=OD||tmr(),old=(D.orders[d]||{})[OB]||{},o=readOrder('e','f',d,old);if(!o)return;(D.orders[d]=D.orders[d]||{})[OB]=o;sv();msg='Order updated.';R()}
 function clrOrd(){const d=OD||tmr();if(D.orders[d]){delete D.orders[d][OB];sv()}msg='Order cleared.';R()}
 
@@ -263,12 +359,12 @@ function delB(id){if(Math.abs(bal0(id))>0&&!confirm(bn(id)+' has a balance of '+
 /* backup + restore */
 function bkp(quiet){dl('MSA1-mess-backup-'+stamp()+'.json',JSON.stringify(D),'application/json');D.lastBackup=Date.now();ls();if(!quiet)R()}
 function bkT(){const fs=['No auto-save file linked yet.','<b class="ok">Auto-save file is ON.</b> Every change is also written to your chosen file.','<b class="bad">Auto-save is paused.</b> Click Reconnect.','<b class="bad">Auto-save failed.</b> Link the file again.'][FS];
- return '<div class="box"><h2>Protect your data</h2><p class="m">Records live inside this browser. If the browser is cleared, the computer is reset or the disk fails, they can be lost. Keep copies <b>outside</b> this computer.</p>'+
+ return '<div class="box"><h2>Protect your data</h2><p class="m">Your records are stored online (Supabase) and shared by every device. A downloaded backup is your own extra copy, useful if the online project is paused, deleted or changed by mistake. Keep a recent one safe.</p>'+
  '<h3>1. Download a backup file</h3><p class="m">Last download: '+(D.lastBackup?new Date(D.lastBackup).toLocaleString():'never')+'. Save it to a pen drive or Google Drive. A backup also downloads when you log out.</p><button onclick="bkp()">Download backup now</button>'+
  '<h3>2. Auto-save to a file (recommended)</h3><p class="m">'+fs+' Works in Chrome or Edge. Pick a file on a pen drive or a cloud-synced folder.</p><div class="row"><button onclick="linkFile()">'+(FH?'Choose a different file':'Link auto-save file')+'</button>'+(FH&&FS!=1?'<button onclick="reconnect()">Reconnect</button>':'')+'</div>'+
  '<h3>3. Restore</h3><p class="m">From a backup file:</p><input type="file" accept=".json" onchange="rest(this)">'+
  (SN.length?'<p class="m">Or from an automatic daily copy kept in this browser:</p><div class="row"><select id="sn">'+SN.map(k=>'<option value="'+esc(k)+'">'+esc(String(k).slice(5))+'</option>').join('')+'</select><button class="g" onclick="restSn()">Restore this copy</button></div>':'')+'</div>'+
- '<div class="box"><h2>Spreadsheet reports</h2><p class="m">Opens in Excel. Includes balances, money added, every meal and every extra.</p><div class="row"><input id="rm" type="month" value="'+mk()+'"><button onclick="rep($(\'rm\').value)">Download this month</button><button class="g" onclick="rep(\'\')">Download all time</button></div></div>'}
+ rpBox()+'<div class="box"><h2>Spreadsheet reports</h2><p class="m">Opens in Excel. Includes balances, money added, every meal and every extra.</p><div class="row"><input id="rm" type="month" value="'+mk()+'"><button onclick="rep($(\'rm\').value)">Download this month</button><button class="g" onclick="rep(\'\')">Download all time</button></div></div>'}
 function rest2(j){try{const x=JSON.parse(j);if(!x.boarders||!x.dep)throw 0;if(confirm('Replace ALL current data with this backup?')){kvset('before-restore',JSON.stringify(D));D=fix(x);RC=null;admin=false;sv(true);R()}}catch(e){alert('This is not a valid backup file.')}}
 function rest(f){if(!f.files[0])return;const r=new FileReader();r.onload=()=>rest2(r.result);r.readAsText(f.files[0])}
 async function restSn(){rest2(await kvget($('sn').value))}
