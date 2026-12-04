@@ -22,12 +22,11 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;
 label{display:block;margin-top:10px;font-weight:bold}
 label.ck{display:flex;gap:10px;align-items:center;font-weight:normal;margin:6px 0}input[type=checkbox]{width:20px;height:20px;padding:0}
 #hb{border-radius:50%;width:36px;height:36px;padding:0;font-weight:bold}
-.cr{text-align:center;font-size:.8rem;color:var(--m);margin:18px 0 6px}
 @media print{.tabs,button,.noprint,input,select{display:none!important}body{background:#fff;color:#000}.box{border:0}}
 </style></head><body><div class="w">
 <header><h1>Meghnad Saha Abasan 1 Hostel Mess <small id="sy" class="m" style="font-size:.7rem;font-weight:normal"></small></h1><div class="tabs" style="margin:0"><button id="tb" class="g" onclick="V='b';R()">Boarder</button><button id="tc" class="g" onclick="V='c';R()">Cook</button><button id="tk" class="g" onclick="V='k';R()">Marketing</button><button id="tm" class="g" onclick="V='m';R()">Manager</button><button id="hb" class="g" onclick="hp()" aria-label="Help" title="Help">?</button></div></header>
 <div id="hpn" class="box noprint" style="display:none"></div>
-<div id="app"></div><div id="cr" class="cr"></div></div>
+<div id="app"></div></div>
 <script>
 /* ===== CREDIT: put your name and contact here ===== */
 const MADE_BY='Arka Patra',CONTACT='8900141001';
@@ -612,6 +611,5 @@ function hpFill(){const e=$('hpn'),mg=V=='m'&&admin;
  e.innerHTML='<h2>Need help?</h2>'+(mg?'<p>If something is not working, or you see a wrong amount or an error, contact <b>'+esc(MADE_BY)+'</b> — <b>'+esc(CONTACT)+'</b>.</p><p>Any suggestions to make this better? Tell <b>'+esc(MADE_BY)+'</b>.</p><p class="m">Before you call, note which tab you were on and what you tapped, and take a screenshot if you can. It helps to fix the problem faster.</p>':'<p>If you face any problem, please ask the manager.</p>')+'<div class="row"><button class="g" onclick="hp()">Close</button></div>'}
 function hp(){const e=$('hpn'),on=e.style.display=='none';if(on)hpFill();e.style.display=on?'block':'none'}
 setInterval(()=>{if(V=='b'&&BD&&BD!==od()&&!DIRTY)R()},30000);
-(function(){const c=$('cr');if(c&&MADE_BY)c.textContent='Made with care by '+MADE_BY})();
 $('app').innerHTML='<div class="box"><p class="m">Connecting…</p></div>';cloudStart().then(init);
 </script></body></html>
