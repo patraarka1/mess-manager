@@ -5,7 +5,8 @@
 :root{--bg:#f3f1ec;--c:#fff;--t:#1c2a24;--m:#66726c;--a:#1d5c45;--at:#fff;--b:#dcd8cf;--bad:#b3261e;--ok:#1d6b3a;--warn:#fff4d6}
 @media(prefers-color-scheme:dark){:root{--bg:#141a17;--c:#1c2420;--t:#e6ece8;--m:#93a39a;--a:#5fbf93;--at:#0d1a14;--b:#2f3a34;--bad:#f2837c;--ok:#74d09a;--warn:#3a3317}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 Georgia,'Times New Roman',serif}
-.w{max-width:900px;margin:0 auto;padding:16px}
+.w{max-width:900px;margin:0 auto;padding:16px;padding-top:54px;position:relative}
+#lg{position:absolute;top:8px;right:16px;height:38px;padding:0 14px;border-radius:19px;font-size:1rem;line-height:1;white-space:nowrap}
 h1{font-size:1.35rem;margin:0}h2{font-size:1.2rem;margin:0 0 10px}h3{font-size:1rem;margin:16px 0 4px}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .box{background:var(--c);border:1px solid var(--b);border-radius:6px;padding:16px;margin-bottom:14px}
@@ -23,7 +24,7 @@ label{display:block;margin-top:10px;font-weight:bold}
 label.ck{display:flex;gap:10px;align-items:center;font-weight:normal;margin:6px 0}input[type=checkbox]{width:20px;height:20px;padding:0}
 #hb{border-radius:50%;width:36px;height:36px;padding:0;font-weight:bold}
 @media print{.tabs,button,.noprint,input,select{display:none!important}body{background:#fff;color:#000}.box{border:0}}
-</style></head><body><div class="w">
+</style></head><body><div class="w"><button id="lg" class="g noprint" onclick="setLG()" aria-label="Language: বাংলা / English" title="বাংলা / English">&#127760; বাংলা</button>
 <header><h1>Meghnad Saha Abasan 1 Hostel Mess <small id="sy" class="m" style="font-size:.7rem;font-weight:normal"></small></h1><div class="tabs" style="margin:0"><button id="tb" class="g" onclick="V='b';R()">Boarder</button><button id="tc" class="g" onclick="V='c';R()">Cook</button><button id="tk" class="g" onclick="V='k';R()">Marketing</button><button id="tm" class="g" onclick="V='m';R()">Manager</button><button id="hb" class="g" onclick="hp()" aria-label="Help" title="Help">?</button></div></header>
 <div id="hpn" class="box noprint" style="display:none"></div>
 <div id="app"></div></div>
@@ -33,7 +34,17 @@ const MADE_BY='Arka Patra',CONTACT='8900141001';
 /* Month-end email. Paste your Google Apps Script web-app address and secret here (see MAIL-SETUP.txt). Leave empty to use manual download/send only. */
 const MAIL_HOOK='',MAIL_KEY='',MAIL_FROM_DAY=2;
 const NAME='Meghnad Saha Abasan 1 Hostel Mess',K='msa1_mess_v2',S=[['b','Breakfast'],['l','Lunch'],['d','Dinner']],WK=[1,2,3,4,5,6,0],DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-let D=fix(ld()),V='b',admin=false,T='bal',OD='',OB='',MK='',BN='',msg='',WM='',WD=1,SD='',XB='',XD='',FH=null,FS=0,RC=null,SN=[],ft;
+let D=fix(ld()),BS=0,V='b',admin=false,T='bal',OD='',OB='',MK='',BN='',msg='',WM='',WD=1,SD='',XB='',XD='',FH=null,FS=0,RC=null,SN=[],ft;
+/* ===== LANGUAGE: English / Bengali (Cook tab) ===== */
+let LG=(()=>{try{return localStorage.getItem('msa1_lang')=='bn'?'bn':'en'}catch(e){return'en'}})();
+const BNE={'Cook':'রাঁধুনি','Boarder':'বোর্ডার','Marketing':'বাজার','Manager':'ম্যানেজার','The manager has not added any cook names yet.':'ম্যানেজার এখনও কোনো রাঁধুনির নাম যোগ করেননি।','No boarders added yet.':'এখনও কোনো বোর্ডার যোগ করা হয়নি।','Cook name':'রাঁধুনির নাম','Select your name':'আপনার নাম বাছুন','Select boarder':'বোর্ডার বাছুন','No egg/snack items set. Ask the manager to add them in Extras.':'ডিম/স্ন্যাকসের কোনো আইটেম ঠিক করা নেই। ম্যানেজারকে "Extras"-এ যোগ করতে বলুন।','Egg and snacks':'ডিম ও স্ন্যাকস','Item':'আইটেম','Items':'আইটেম','How many':'কয়টি','Add to boarder’s bill':'বোর্ডারের বিলে যোগ করুন','Today’s egg / snack count':'আজকের ডিম/স্ন্যাকসের হিসাব','Total:':'মোট:','By':'যিনি যোগ করেছেন','Undo':'বাতিল করুন','Guest / cash':'অতিথি / নগদ','boarder':'বোর্ডার','manager':'ম্যানেজার','Nothing added today.':'আজ কিছু যোগ করা হয়নি।','Add a missed meal (today)':'ছুটে যাওয়া খাবার যোগ করুন (আজ)','Breakfast':'সকালের জলখাবার','Lunch':'দুপুরের খাবার','Dinner':'রাতের খাবার','Meal':'খাবার','Added late today':'আজ দেরিতে যোগ করা','Today’s menu is not set. Ask the manager.':'আজকের মেনু ঠিক করা হয়নি। ম্যানেজারকে বলুন।','No items on today’s menu.':'আজকের মেনুতে কোনো আইটেম নেই।','No items on the menu.':'মেনুতে কোনো আইটেম নেই।','None (skip)':'কিছু না (বাদ)','pcs':'টি','+ Add another item':'+ আরেকটি আইটেম যোগ করুন','Select your name first.':'আগে আপনার নাম বাছুন।','Select a boarder.':'একজন বোর্ডার বাছুন।','Choose at least one dish.':'কমপক্ষে একটি খাবার বাছুন।','You can only undo your own entries.':'আপনি শুধু নিজের এন্ট্রি বাতিল করতে পারবেন।','You can only undo your own entries from today.':'আপনি শুধু আজকের নিজের এন্ট্রি বাতিল করতে পারবেন।','Choose a boarder, an item, and a quantity from 1 to 20.':'একজন বোর্ডার, একটি আইটেম এবং ১ থেকে ২০-এর মধ্যে সংখ্যা বাছুন।','You can add entries for':'আপনি শুধু','. Other dates are locked.':' এন্ট্রি যোগ করতে পারবেন। অন্য তারিখগুলি বন্ধ।','For a boarder who forgot to choose their meal, for example someone who has just come back from holiday. Pick the boarder, then the dish from':'যে বোর্ডার খাবার বাছতে ভুলে গেছেন, যেমন ছুটি থেকে সদ্য ফিরেছেন, তাঁর জন্য। বোর্ডার বাছুন, তারপর','today’s menu':'আজকের মেনু','. It is added to their bill. A meal the boarder has already chosen cannot be changed here.':'থেকে খাবার বাছুন। এটি তাঁর বিলে যোগ হবে। বোর্ডার আগেই যে খাবার বেছেছেন তা এখানে বদলানো যায় না।'};
+const BNM={Breakfast:'সকালের জলখাবার',Lunch:'দুপুরের খাবার',Dinner:'রাতের খাবার',breakfast:'সকালের জলখাবার',lunch:'দুপুরের খাবার',dinner:'রাতের খাবার'};
+const bm=x=>x.split(', ').map(w=>BNM[w]||w).join(', ');
+const BNR=[[/^today \((.*)\) only$/,'আজকের ($1)'],[/^Already chosen: ([\s\S]*)$/,'আগেই বাছা হয়েছে: $1'],[/^Add meal to (.*)’s bill$/,'$1-এর বিলে খাবার যোগ করুন'],[/^Added (\d+) × (.*) for (.*)\.$/,'$3-এর জন্য $1 × $2 যোগ হয়েছে।'],[/^Added meal for (.*) \((.*)\)\.$/,'$1-এর জন্য খাবার যোগ হয়েছে ($2)।'],[/^Add (\d+) × (.*) \((.*)\) for (.*)\?$/,'$4-এর জন্য $1 × $2 ($3) যোগ করবেন?'],[/^Add (.*) for (.*) today\? Total (.*)\. This is added to their bill\.$/,(m,a,b,c)=>b+'-এর জন্য আজ '+bm(a)+' যোগ করবেন? মোট '+c+'। এটি তাঁর বিলে যোগ হবে।'],[/^Remove (.*) × (\d+) for (.*)\?$/,'$3-এর $1 × $2 মুছবেন?'],[/^Remove this (.*) for (.*)\?$/,(m,a,b)=>b+'-এর '+bm(a)+' মুছবেন?']];
+function tx(s){const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),c=m[2];if(!c)return s;let r=BNE[c];if(r==null)for(const[re,to]of BNR){if(re.test(c)){r=c.replace(re,to);break}}return r==null?s:m[1]+r+m[3]}
+function trH(h,v){if(LG!='bn'||v!='c')return h;return h.split(/(<[^>]*>)/).map(p=>p[0]=='<'?p:tx(p)).join('')}
+const _al=window.alert.bind(window),_cf=window.confirm.bind(window);window.alert=m=>_al(LG=='bn'&&V=='c'?tx(String(m)):m);window.confirm=m=>_cf(LG=='bn'&&V=='c'?tx(String(m)):m);
+function setLG(){LG=LG=='bn'?'en':'bn';try{localStorage.setItem('msa1_lang',LG)}catch(e){}R()}
 function ld(){for(const k of[K,'hostelmess_v1']){try{const x=JSON.parse(localStorage.getItem(k));if(x&&x.boarders)return x}catch(e){}}return{pw:null,pwM:'',nid:1,boarders:[],dep:[],orders:{}}}
 function fix(x){x.nid=x.nid||1;x.menus=x.menus||{};x.wm=x.wm||{};x.extras=x.extras||[];x.xitems=x.xitems||[{n:'Egg',p:10}];x.mgr=x.mgr||{};x.orders=x.orders||{};x.dep=x.dep||[];x.boarders=x.boarders||[];x.low=x.low==null?100:x.low;x.cooks=x.cooks||[];x.msec=x.msec||['Vegetables','Fish / Meat','Rice / Grocery','Others'];x.trips=x.trips||{};x.gs=x.gs||[];x.adj=x.adj||[];x.settled=x.settled||{};x.gcats=x.gcats||['Rice','Grocery','Gas / fuel','Vegetables','Repairs','Salary','Other'];x.memail=x.memail||{};x.open=x.open||{};x.arch=x.arch||{};x.sent=x.sent||{};const aa=v=>[].concat(v||[]);for(const d in x.orders)for(const i in x.orders[d]){const o=x.orders[d][i];if(o&&o.g){const gg={name:'Guest'};let any=0;S.forEach(([s])=>{gg[s]=o.g[s]?aa(o[s]):[];if(gg[s].length)any=1});if(any)o.gu=gg;delete o.g}}return x}
 function ls(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
@@ -208,17 +219,19 @@ function tg(gp){const b=$(gp+'box'),on=b.style.display=='none';b.style.display=o
 function readOrder(p,gp,d,old){const o={};S.forEach(([s])=>o[s]=readSl(p,s,d,old[s]));const b=$(gp+'box');
  if(b&&b.style.display!='none'){const g={name:$(gp+'n').value.trim()};let any=false;S.forEach(([s])=>{g[s]=readSl(gp,s,d,old.gu&&old.gu[s]);if(g[s].length)any=true});
   if(any){if(!g.name){alert('Enter the guest’s name.');return null}o.gu=g}}return o}
-function R(){DIRTY=false;const sy=$('sy');if(sy)sy.textContent=SY==1?'● Online':SY==2?'○ Offline – changes may not save':'';$('tb').className=V=='b'?'':'g';$('tk').className=V=='k'?'':'g';$('tc').className=V=='c'?'':'g';$('tm').className=V=='m'?'':'g';$('app').innerHTML=V=='b'?boarderV():V=='k'?mkt():V=='c'?cookV():adminV();if($('hpn')&&$('hpn').style.display!='none')hpFill();const i=document.querySelector('[autofocus]');if(i)i.focus()}
+function R(){DIRTY=false;const sy=$('sy');if(sy)sy.textContent=SY==1?'● Online':SY==2?'○ Offline – changes may not save':'';$('tb').className=V=='b'?'':'g';$('tk').className=V=='k'?'':'g';$('tc').className=V=='c'?'':'g';$('tm').className=V=='m'?'':'g';[['tb','Boarder'],['tc','Cook'],['tk','Marketing'],['tm','Manager']].forEach(([i,e])=>{const el=$(i);if(el)el.textContent=LG=='bn'?BNE[e]:e});$('lg').textContent='\u{1F310} '+(LG=='bn'?'English':'বাংলা');$('app').innerHTML=trH(V=='b'?boarderV():V=='k'?mkt():V=='c'?cookV():adminV(),V);if($('hpn')&&$('hpn').style.display!='none')hpFill();const i=document.querySelector('[autofocus]');if(i)i.focus()}
 function go(k){T=k;R();if(k=='bkt'){loadRP();kvkeys().then(a=>{SN=a.filter(x=>String(x).startsWith('snap:')).sort().reverse();R()})}}
 
 /* ---------- BOARDER ---------- */
 let BD='';
 function boarderV(){const d=od();BD=d;const b0=d==today()?'today':'tomorrow',b=D.boarders.find(x=>x.name.toLowerCase()==BN.trim().toLowerCase());
  let h='<div class="box"><h2>Choose meals for '+new Date(d+'T00:00').toDateString()+'</h2>';
- h+='<label for="nm">Your name</label><input id="nm" list="nl" value="'+esc(BN)+'" placeholder="Start typing your name" oninput="BN=this.value" onchange="BN=this.value;R()" autocomplete="off"><datalist id="nl">'+D.boarders.map(x=>'<option value="'+esc(x.name)+'">').join('')+'</datalist>';
+ h+='<label for="nm">Your name</label><select id="nm" onchange="BN=this.value;BS=1;R()"><option value="">Select your name</option>'+D.boarders.map(x=>'<option value="'+esc(x.name)+'"'+(x.name.toLowerCase()==BN.trim().toLowerCase()?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>';
  if(msg){h+='<div class="note">'+msg+'</div>';msg=''}
+ if(b&&BS){const bl=Math.round(bal0(b.id)*100)/100;h+='<div id="balh" class="note" style="transition:opacity .5s">'+(bl<0?'<b>Your advance is finished.</b> Amount due: <b class="bad">'+rs(-bl)+'</b>':'Your remaining advance: <b class="'+(bl<D.low?'bad':'ok')+'">'+rs(bl)+'</b>')+'</div>';setTimeout(()=>{const e=document.getElementById('balh');if(e)e.style.opacity=0},4000);setTimeout(()=>{const e=document.getElementById('balh');if(e)e.remove()},4600)}
+ BS=0;
  if(!D.boarders.length)h+='<p class="m">No boarders added yet. Ask the manager to add names.</p>';
- else if(!BN.trim())h+='<p class="m">Pick your name to see the menu for '+b0+'.</p>';
+ else if(!BN.trim())h+='<p class="m">Select your name to see the menu for '+b0+'.</p>';
  else if(!b)h+='<p class="bad">Name not found. Pick one from the list.</p>';
  else if(!S.some(([s])=>items(d,s).length))h+='<p class="m">The menu for '+b0+' is not set yet. Check with the manager.</p>';
  else{const o=(D.orders[d]||{})[b.id];
@@ -338,9 +351,10 @@ function saveOrd(){const d=OD||od(),old=(D.orders[d]||{})[OB]||{},o=readOrder('e
 function clrOrd(){const d=OD||od();if(D.orders[d]){delete D.orders[d][OB];sv()}msg='Order cleared.';R()}
 
 /* boarders */
-function bo(){return '<div class="box"><h2>Add boarders</h2><p class="m">One per line: name, room (room is optional). You can paste a whole list.</p><textarea id="bl"></textarea><div class="row"><button onclick="addB()">Add to list</button></div></div><div class="box"><h2>Current boarders ('+D.boarders.length+')</h2><div class="tw"><table>'+D.boarders.map(b=>'<tr><td>'+esc(b.name)+'</td><td>'+esc(b.room||'')+'</td><td><button class="g" onclick="delB('+b.id+')">Remove</button></td></tr>').join('')+'</table></div></div>'}
+function bo(){return '<div class="box"><h2>Add boarders</h2><p class="m">One per line: name, room (room is optional). You can paste a whole list.</p><textarea id="bl"></textarea><div class="row"><button onclick="addB()">Add to list</button></div></div><div class="box"><h2>Current boarders ('+D.boarders.length+')</h2><p class="m">Use Top, &#9650;, &#9660; and Bottom to set the order. This order is used in every list and dropdown.</p><div class="tw"><table>'+D.boarders.map((b,i,a)=>'<tr><td>'+esc(b.name)+'</td><td>'+esc(b.room||'')+'</td><td style="white-space:nowrap"><button class="g" title="Move to top" aria-label="Move '+esc(b.name)+' to top" onclick="mvB('+b.id+',\'t\')"'+(i==0?' disabled':'')+'>Top</button> <button class="g" title="Move up" aria-label="Move '+esc(b.name)+' up" onclick="mvB('+b.id+',\'u\')"'+(i==0?' disabled':'')+'>&#9650;</button> <button class="g" title="Move down" aria-label="Move '+esc(b.name)+' down" onclick="mvB('+b.id+',\'d\')"'+(i==a.length-1?' disabled':'')+'>&#9660;</button> <button class="g" title="Move to bottom" aria-label="Move '+esc(b.name)+' to bottom" onclick="mvB('+b.id+',\'b\')"'+(i==a.length-1?' disabled':'')+'>Bottom</button></td><td><button class="g" onclick="delB('+b.id+')">Remove</button></td></tr>').join('')+'</table></div></div>'}
 function addB(){$('bl').value.split('\n').forEach(l=>{if(!l.trim())return;const i=l.indexOf(','),n=(i<0?l:l.slice(0,i)).trim(),r=i<0?'':l.slice(i+1).trim();
  if(n&&!D.boarders.some(x=>x.name.toLowerCase()==n.toLowerCase()))D.boarders.push({id:uid(),name:n,room:r})});sv();R()}
+function mvB(id,w){const a=D.boarders,i=a.findIndex(x=>x.id==id);if(i<0)return;const j=w=='t'?0:w=='b'?a.length-1:w=='u'?i-1:i+1;if(j<0||j>=a.length||j==i)return;const [x]=a.splice(i,1);a.splice(j,0,x);sv();R()}
 function delB(id){if(Math.abs(bal0(id))>0&&!confirm(bn(id)+' has a balance of '+rs(bal0(id))+'. Remove anyway?'))return;D.boarders=D.boarders.filter(b=>b.id!=id);sv();R()}
 
 /* backup + restore */
@@ -363,7 +377,7 @@ function set(){return cooksBox()+'<div class="box"><h2>Manager for '+ml(mk())+'<
 /* ================= v3 additions ================= */
 const closed=d=>!!(D.trips[d]&&D.trips[d].gone);
 let CK='',CB='',GM='',RD='',RM='',MKN='',MKA='';
-const fdate=d=>new Date(d+'T00:00').toDateString();
+const fdate=d=>LG=='bn'&&V=='c'?new Date(d+'T00:00').toLocaleDateString('bn-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):new Date(d+'T00:00').toDateString();
 const rn=v=>Math.round(v*100)/100;
 const tripSp=tr=>rn(Object.values(tr.sp||{}).reduce((a,v)=>a+(+v||0),0));
 const secsOf=tr=>D.msec.concat(Object.keys(tr.sp||{}).filter(k=>!D.msec.includes(k)));
