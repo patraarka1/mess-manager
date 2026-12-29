@@ -308,7 +308,7 @@ function mkt(){const d=MK||tmr(),os=D.orders[d]||{},ids=D.boarders.map(b=>b.id),
   h+='<h3>'+l+': '+(pe+gs)+' people'+(gs?' (includes '+gs+' guest'+(gs>1?'s':'')+')':'')+'</h3>'+(k.length?'<table>'+k.map(n=>'<tr><td>'+esc(n)+'</td><td class="n"><b>'+(c[n].pc?c[n].q+' pcs</b> <span class="m">('+c[n].n+' people)</span>':c[n].n+'</b>')+'</td></tr>').join('')+'</table>':'<p class="m">Nobody.</p>')});
  const y=new Date(d+'T00:00');y.setDate(y.getDate()-1);const yd=iso(y),xc={};D.extras.filter(x=>x.date==yd).forEach(x=>xc[x.item]=(xc[x.item]||0)+x.qty);
  if(Object.keys(xc).length)h+='<h3>Extras used on '+yd+' (for reference)</h3><table>'+Object.keys(xc).map(n=>'<tr><td>'+esc(n)+'</td><td class="n">'+xc[n]+'</td></tr>').join('')+'</table>';
- h+='<h3>Today’s meals</h3>'+mealTable(today());
+ h+='<h3>Today’s meals</h3>'+mealTable(cd());
  return h+'<div class="row noprint"><button onclick="print()">Print</button><button class="g" onclick="xDay(\''+d+'\')">Download list (Excel)</button></div></div>'}
 function csvM(){const d=MK||tmr(),os=D.orders[d]||{},r=[[NAME],['Marketing count',d],[],['Meal','Item','People','Total pieces']];
  S.forEach(([s,l])=>{const c={};for(const i in os){const o=os[i];A(o[s]).concat(o.gu?A(o.gu[s]):[]).forEach(x=>{const e=c[x.n]=c[x.n]||{n:0,q:0,pc:0};e.n++;e.q+=qn(x);if(x.pc)e.pc=1})}for(const n in c)r.push([l,n,c[n].n,c[n].pc?c[n].q:''])});dl('MSA1-count-'+d+'.csv',csv(r))}
@@ -462,10 +462,11 @@ function xMonth(m){if(!m){alert('Pick a month.');return}const ds=monthDates(m);i
 /* ---------- PUBLIC MEAL TABLE ---------- */
 const phone=()=>{try{return JSON.parse(localStorage.getItem('mess_cooks'))||{}}catch(e){return{}}};
 const unlocked=()=>{const p=phone();return D.cooks.filter(n=>D.pins[n]&&p[n]===D.pins[n])};
-const canMark=d=>d===today()&&unlocked().includes(CK);
+const istH=()=>new Date(Date.now()+198e5).getUTCHours(),cd=()=>new Date(Date.now()+54e5).toISOString().slice(0,10),isOpen=()=>istH()>=8||istH()<4;
+const canMark=d=>d===cd()&&isOpen()&&unlocked().includes(CK);
 let CM='';
 const more=(d,id,k,n,g)=>D.extras.filter(x=>x.date===d&&x.b==id&&x.plus===k&&x.item===n&&!!x.g===g).reduce((a,x)=>a+x.qty,0);
-const dish=(d,id,k,x,g)=>{const m=x.pc?more(d,id,k,x.n,g):0;return esc(lbl(x))+(m?' <b>+ '+m+'</b>':'')};
+const dish=(d,id,k,x,g)=>{const m=x.pc?more(d,id,k,x.n,g):0;return esc(lbl(x))+(x.ck?' <small class="m">(added by '+esc(x.ck)+')</small>':'')+(m?' <b>+ '+m+'</b>':'')};
 function mealTable(d){const os=D.orders[d]||{},at=D.ate[d]||{},ex=D.extras.filter(x=>x.date===d&&!x.plus);
  const cell=(o,key,k,id,g)=>{const a=A(o&&o[k]);if(!a.length)return '<td class="m">—</td>';const on=(at[key]||{})[k];return '<td'+(on?' class="ok"><b>✓</b> ':'>')+a.map(x=>dish(d,id,k,x,g)).join('<br>')+'</td>'};
  const xc=L=>'<td>'+(L.map(x=>esc(x.item)+' × '+x.qty).join('<br>')||'<span class="m">—</span>')+'</td>';
@@ -474,16 +475,26 @@ function mealTable(d){const os=D.orders[d]||{},at=D.ate[d]||{},ex=D.extras.filte
   if(o&&o.gu)h+='<tr><td><i>Guest: '+esc(o.gu.name)+'</i></td>'+S.map(([k])=>cell(o.gu,b.id+'g',k,b.id,true)).join('')+'<td></td></tr>'});
  const cash=ex.filter(x=>!x.b);if(cash.length)h+='<tr><td><i>Cash sale</i></td>'+S.map(()=>'<td></td>').join('')+xc(cash)+'</tr>';
  return h+'</table></div><p class="m">Black: ordered. <span class="ok">Green ✓: eaten.</span></p>'}
-function cookMeal(){const d=today(),os=D.orders[d]||{},at=D.ate[d]||{},hr=new Date().getHours();if(!CM)CM=hr<11?'b':hr<16?'l':'d';
+function cookMeal(){const d=cd(),os=D.orders[d]||{},at=D.ate[d]||{},hr=new Date().getHours();if(!CM)CM=hr>=4&&hr<11?'b':hr>=11&&hr<16?'l':'d';
  let h='<div class="row">'+S.map(([k,l])=>'<button class="'+(CM==k?'':'g')+'" onclick="CM=\''+k+'\';R()">'+l+'</button>').join('')+'</div>',rows='';
  D.boarders.forEach(b=>{const o=os[b.id];if(!o)return;[[o,''+b.id,b.name,false],[o.gu,b.id+'g',o.gu&&'Guest '+o.gu.name+' ('+b.name+')',true]].forEach(([w,key,name,g])=>{const a=A(w&&w[CM]);if(!a.length)return;const on=(at[key]||{})[CM];
   rows+='<div class="box" style="margin-bottom:8px"><b>'+esc(name)+'</b><br>'+a.map(x=>dish(d,b.id,CM,x,g)).join(', ')+'<div class="row"><button class="eat'+(on?' on':'')+'" onclick="eat(\''+key+'\',\''+CM+'\')">'+(on?'✓ Eaten':'Mark eaten')+'</button>'+
   a.map((x,i)=>x.pc?'<button onclick="plusOne('+b.id+',\''+CM+'\','+i+','+(g?1:0)+')">+1 '+esc(x.n)+'</button>':'').join('')+'</div></div>'})});
- return h+(rows||'<p class="m">Nobody ordered this meal today.</p>')}
-function plusOne(id,k,i,g){const d=today(),o=(D.orders[d]||{})[id];if(!canMark(d)||!o)return;const x=A(((g?o.gu:o)||{})[k])[i];if(!x||!x.pc)return;
+ h+=rows||'<p class="m">Nobody ordered this meal today.</p>';
+ const L=items(d,CM),free=D.boarders.filter(b=>!A(((os[b.id]||{})[CM])).length),nm=S.find(x=>x[0]==CM)[1].toLowerCase();
+ if(!L.length)return h+'<p class="m">No '+nm+' items on today’s menu.</p>';
+ if(!free.length)return h;
+ return h+'<h3>Add '+nm+' for someone</h3><label for="amb">Boarder</label><select id="amb"><option value="">Select boarder</option>'+free.map(b=>'<option value="'+b.id+'">'+esc(b.name)+'</option>').join('')+'</select><label for="ami">Item</label><select id="ami">'+L.map((x,i)=>'<option value="'+i+'">'+esc(x.n)+' — '+rs(x.p)+(x.pc?' per piece':'')+'</option>').join('')+'</select><label for="amq">Pieces (only for items sold by the piece)</label><input id="amq" type="number" min="1" max="20" value="1" style="width:90px"><div class="row"><button onclick="addMeal()">Add meal</button></div>'}
+function addMeal(){const d=cd();if(!canMark(d)){R();return}const b=D.boarders.find(x=>x.id==$('amb').value),it=items(d,CM)[+$('ami').value],n=parseInt($('amq').value);
+ if(!b||!it){alert('Choose a boarder and an item.');return}if(it.pc&&!(n>=1&&n<=20)){alert('Enter 1 to 20 pieces.');return}
+ if(A(((D.orders[d]||{})[b.id]||{})[CM]).length){R();return}
+ const x=Object.assign({},it,{ck:CK});if(it.pc)x.q=n;
+ if(!confirm('Add '+lbl(x)+' ('+rs(x.p*qn(x))+') to '+b.name+'’s bill?'))return;
+ const day=D.orders[d]=D.orders[d]||{},o=day[b.id]=day[b.id]||{};S.forEach(([k])=>o[k]=o[k]||[]);o[CM]=[x];sv();R()}
+function plusOne(id,k,i,g){const d=cd(),o=(D.orders[d]||{})[id];if(!canMark(d)||!o)return;const x=A(((g?o.gu:o)||{})[k])[i];if(!x||!x.pc)return;
  if(!confirm('Add 1 '+x.n+' ('+rs(x.p)+') to '+bn(id)+'’s bill?'))return;
  const e={id:uid(),date:d,b:id,item:x.n,qty:1,amt:x.p,ck:CK,plus:k};if(g)e.g=1;D.extras.push(e);sv();R()}
-function eat(key,k){const d=today();if(!canMark(d))return;const day=D.ate[d]=D.ate[d]||{},m=day[key]=day[key]||{};if(m[k])delete m[k];else m[k]=1;sv();R()}
+function eat(key,k){const d=cd();if(!canMark(d))return;const day=D.ate[d]=D.ate[d]||{},m=day[key]=day[key]||{};if(m[k])delete m[k];else m[k]=1;sv();R()}
 function unlockCook(){const n=$('un').value,pin=$('upin').value;if(!n||!D.pins[n]||hs(n+':'+pin)!==D.pins[n]){msg='Wrong name or PIN.';R();return}
  const p=phone();p[n]=D.pins[n];try{localStorage.setItem('mess_cooks',JSON.stringify(p))}catch(e){alert('This browser cannot remember the PIN.')}CK=n;R()}
 function lockPhone(){if(!confirm('Lock this phone? Cooks will need their PINs again.'))return;try{localStorage.removeItem('mess_cooks')}catch(e){}CK='';R()}
@@ -491,12 +502,13 @@ function pinForm(){return '<label for="un">Cook name</label><select id="un">'+D.
 function setPin(i){const n=D.cooks[i],v=$('pin'+i).value.trim();if(!/^\d{4}$/.test(v)){alert('Enter exactly 4 digits.');return}D.pins[n]=hs(n+':'+v);sv();msg='PIN saved for '+esc(n)+'.';R()}
 
 /* ---------- COOK ---------- */
-function cookV(){const t=today(),m=msg;msg='';const U=unlocked();if(!U.includes(CK))CK=U.length==1?U[0]:'';
+function cookV(){const t=cd(),m=msg;msg='';const U=unlocked();if(!U.includes(CK))CK=U.length==1?U[0]:'';
  let h='<div class="box"><h2>Cook</h2>';if(m)h+='<div class="note">'+m+'</div>';
  if(!D.cooks.length)return h+'<p class="m">The manager has not added any cook names yet.</p></div>';
  if(!U.length)return h+'<p class="m">Enter your PIN once. This phone will remember you.</p>'+pinForm()+'</div>';
  h+='<div class="row">'+U.map(n=>'<button class="'+(CK==n?'':'g')+'" style="font-size:1.2rem;padding:14px 18px" onclick="CK=D.cooks['+D.cooks.indexOf(n)+'];R()">'+esc(n)+'</button>').join('')+'</div><details><summary>Add another cook or lock this phone</summary>'+pinForm()+'<div class="row"><button class="g" onclick="lockPhone()">Lock this phone</button></div></details>';
  if(!CK)return h+'<p>Tap your name.</p></div>';
+ if(!isOpen())return h+'<p>Cook entries are closed. They open at 8 AM.</p></div>';
  h+='</div><div class="box"><h2>Today’s meals</h2>'+cookMeal()+'</div><div class="box"><h2>Add egg and snacks</h2>';
  if(!D.boarders.length)return h+'<p class="m">No boarders added yet.</p></div>';
  if(!D.xitems.length)return h+'<p class="m">No egg/snack items set. Ask the manager to add them in Extras.</p></div>';
@@ -505,12 +517,12 @@ function cookV(){const t=today(),m=msg;msg='';const U=unlocked();if(!U.includes(
  const L=D.extras.filter(x=>x.date==t),tt={};L.forEach(x=>tt[x.item]=(tt[x.item]||0)+x.qty);
  h+='<div class="box"><h2>Today’s egg / snack count</h2>'+(L.length?'<p><b>Total:</b> '+Object.keys(tt).map(n=>esc(n)+' × '+tt[n]).join(', ')+'</p><div class="tw"><table><tr><th>Boarder</th><th>Item</th><th>By</th><th></th></tr>'+L.slice().reverse().map(x=>'<tr><td>'+(x.b?esc(bn(x.b)):'<i>Guest / cash</i>')+'</td><td>'+esc(x.item)+' × '+x.qty+'</td><td class="m">'+esc(x.ck||(x.self?'boarder':'manager'))+'</td><td>'+(x.ck&&x.ck===CK&&!x.plus?'<button class="g" onclick="cookUndo('+x.id+')">Undo</button>':'')+'</td></tr>').join('')+'</table></div>':'<p class="m">Nothing added today.</p>')+'</div>';
  return h}
-function cookAdd(){const t=today();if(!unlocked().includes(CK)){alert('Unlock with your PIN first.');return}
+function cookAdd(){const t=cd();if(!isOpen()){R();return}if(!unlocked().includes(CK)){alert('Unlock with your PIN first.');return}
  const b=D.boarders.find(x=>x.id==$('cbd').value),it=D.xitems[+$('cit').value],qy=parseInt($('cqy').value);
  if(!b||!it||!(qy>=1&&qy<=20)){alert('Choose a boarder, an item, and a quantity from 1 to 20.');return}
  if(!confirm('Add '+qy+' × '+it.n+' ('+rs(it.p*qy)+') for '+b.name+'?'))return;
  D.extras.push({id:uid(),date:t,b:b.id,item:it.n,qty:qy,amt:it.p*qy,ck:CK});CB='';sv();msg='Added '+qy+' × '+esc(it.n)+' for '+esc(b.name)+'.';R()}
-function cookUndo(id){const x=D.extras.find(e=>e.id==id);if(!x||x.plus||!unlocked().includes(CK)||x.ck!==CK||x.date!==today()){alert('You can only undo your own entries from today.');return}
+function cookUndo(id){const x=D.extras.find(e=>e.id==id);if(!x||x.plus||!unlocked().includes(CK)||!isOpen()||x.ck!==CK||x.date!==cd()){alert('You can only undo your own entries from today.');return}
  if(!confirm('Remove '+x.item+' × '+x.qty+' for '+bn(x.b)+'?'))return;D.extras=D.extras.filter(e=>e.id!=id);sv();R()}
 
 /* ---------- MARKETER ---------- */
