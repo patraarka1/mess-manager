@@ -225,7 +225,8 @@ function hs(s){s='mess#'+s;let a=3735928559,b=1103547991;for(let i=0;i<s.length;
 const bn=id=>(D.boarders.find(x=>x.id==id)||{name:'(removed)'}).name;
 const wget=(mo,dy)=>{const ks=Object.keys(D.wm).sort().filter(k=>k<=mo),k=ks[ks.length-1];return k?(D.wm[k][dy]||{}):{}};
 const wmenu=d=>wget(d.slice(0,7),new Date(d+'T00:00').getDay());
-const items=(d,s)=>D.menus[d]?(D.menus[d][s]||[]):(wmenu(d)[s]||[]);
+const special=d=>{const m=D.menus[d];return m&&S.some(([s])=>A(m[s]).length)?m:null}; /* a blank special-day menu is ignored */
+const items=(d,s)=>(special(d)||wmenu(d))[s]||[];
 const inM=(d,m)=>!m||d.startsWith(m);
 function mealS(id,m){let t=0;for(const d in D.orders){if(!inM(d,m))continue;const o=D.orders[d][id];if(o)t+=ordCost(o)}return t}
 const xS=(id,m)=>D.extras.filter(x=>x.b==id&&inM(x.date,m)).reduce((a,x)=>a+x.amt,0);
@@ -408,11 +409,11 @@ function mbox(p,m){return S.map(([s,l])=>'<label for="'+p+s+'">'+l+'</label><tex
 function pm(p){const m={};for(const[s]of S){m[s]=[];for(const ln of $(p+s).value.split('\n')){if(!ln.trim())continue;const i=ln.lastIndexOf(','),nm=ln.slice(0,i).trim(),mt=i<1?null:ln.slice(i+1).trim().match(/^(\d{1,5}(?:\.\d{1,2})?)\s*(\/\s*(?:pc|pcs|piece|pieces)|per\s*piece)?$/i);if(!mt||!okItem(nm)){alert('Fix this line. Write: dish name, price (or price/pc).\nThe name must have no comma or symbols. The price must be a plain number like 25 or 12.50.\n\n'+ln);return null}const v=parseFloat(mt[1]);m[s].push(mt[2]?{n:nm,p:v,pc:1}:{n:nm,p:v})}}return m}
 function menu(){const mo=WM||mk(),sd=SD||od();
  return '<div class="box"><h2>Weekly menu</h2><p class="m">Set it once. It repeats every week for the whole month, and carries into later months until you change it.</p><label for="wm">Month</label><input id="wm" type="month" value="'+mo+'" onchange="WM=this.value;R()"><div class="tabs" style="margin-top:10px">'+WK.map(d=>'<button class="'+(WD==d?'':'g')+'" onclick="WD='+d+';R()">'+DN[d].slice(0,3)+'</button>').join('')+'</div><h3>'+DN[WD]+'s in '+ml(mo)+'</h3><p class="m">One dish per line as name, price. Example: Aloo paratha, 25. For items sold by the piece, add /pc after the price. Example: Roti, 3/pc (the boarder then picks how many pieces). Save before switching to another day.</p>'+mbox('w',wget(mo,WD))+'<div class="row"><button onclick="saveW()">Save '+DN[WD]+' menu</button></div></div>'+
- '<div class="box"><h2>Special day (feast, holiday)</h2><p class="m">Replaces the weekly menu for one date only. For roti by the piece write: Roti, 3/pc</p><label for="sd">Date</label><input id="sd" type="date" value="'+sd+'" onchange="SD=this.value;R()">'+mbox('o',D.menus[sd]||wmenu(sd))+'<div class="row"><button onclick="saveO()">Save for this date</button>'+(D.menus[sd]?'<button class="r" onclick="delO()">Back to weekly menu</button>':'')+'</div></div>'}
+ '<div class="box"><h2>Special day (feast, holiday)</h2><p class="m">Replaces the weekly menu for one date only. For roti by the piece write: Roti, 3/pc</p><label for="sd">Date</label><input id="sd" type="date" value="'+sd+'" onchange="SD=this.value;R()">'+mbox('o',special(sd)||wmenu(sd))+'<div class="row"><button onclick="saveO()">Save for this date</button>'+(D.menus[sd]?'<button class="r" onclick="delO()">Back to weekly menu</button>':'')+'</div></div>'}
 function saveW(){const m=pm('w');if(!m)return;const mo=$('wm').value||mk();
  if(!D.wm[mo]){const b={};for(const d of WK)b[d]=JSON.parse(JSON.stringify(wget(mo,d)));D.wm[mo]=b}
  D.wm[mo][WD]=m;WM=mo;sv();msg=DN[WD]+' menu saved for '+ml(mo)+'.';R()}
-function saveO(){const m=pm('o');if(!m)return;const d=$('sd').value;if(!d)return;D.menus[d]=m;SD=d;sv();msg='Menu saved for '+d+'.';R()}
+function saveO(){const m=pm('o');if(!m)return;const d=$('sd').value;if(!d)return;if(!S.some(([s])=>m[s].length)){delete D.menus[d];SD=d;sv();msg='The boxes were empty, so '+d+' uses the weekly menu.';R();return}D.menus[d]=m;SD=d;sv();msg='Menu saved for '+d+'.';R()}
 function delO(){delete D.menus[$('sd').value];sv();msg='Back to the weekly menu.';R()}
 
 /* orders */
