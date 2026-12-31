@@ -269,10 +269,10 @@ function R(){DIRTY=false;const sy=$('sy');if(sy)sy.textContent=SY==1?'● Online
 function go(k){T=k;R();if(k=='bkt'){loadRP();kvkeys().then(a=>{SN=a.filter(x=>String(x).startsWith('snap:')).sort().reverse();R()})}}
 
 /* ---------- BOARDER ---------- */
-let BD='';
+let BD='',EB=''; /* EB = 'date|boarder id' while that boarder is changing a saved choice */
 function boarderV(){const d=od();BD=d;const b0=d==today()?'today':'tomorrow',b=D.boarders.find(x=>x.name.toLowerCase()==BN.trim().toLowerCase());
  let h='<div class="box"><h2>Choose meals for '+new Date(d+'T00:00').toDateString()+'</h2>';
- h+='<label for="nm">Your name</label><select id="nm" onchange="BN=this.value;BS=1;R()"><option value="">Select your name</option>'+D.boarders.map(x=>'<option value="'+esc(x.name)+'"'+(x.name.toLowerCase()==BN.trim().toLowerCase()?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>';
+ h+='<label for="nm">Your name</label><select id="nm" onchange="BN=this.value;BS=1;EB=\'\';R()"><option value="">Select your name</option>'+D.boarders.map(x=>'<option value="'+esc(x.name)+'"'+(x.name.toLowerCase()==BN.trim().toLowerCase()?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>';
  if(msg){h+='<div class="note">'+msg+'</div>';msg=''}
  if(b&&BS){const bl=Math.round(bal0(b.id)*100)/100;h+='<div id="balh" class="note" style="transition:opacity .5s">'+(bl<0?'<b>Your advance is finished.</b> Amount due: <b class="bad">'+rs(-bl)+'</b>':'Your remaining advance: <b class="'+(bl<D.low?'bad':'ok')+'">'+rs(bl)+'</b>')+'</div>';setTimeout(()=>{const e=document.getElementById('balh');if(e)e.style.opacity=0},4000);setTimeout(()=>{const e=document.getElementById('balh');if(e)e.remove()},4600)}
  BS=0;
@@ -281,15 +281,30 @@ function boarderV(){const d=od();BD=d;const b0=d==today()?'today':'tomorrow',b=D
  else if(!b)h+='<p class="bad">Name not found. Pick one from the list.</p>';
  else if(!S.some(([s])=>items(d,s).length))h+='<p class="m">The menu for '+b0+' is not set yet. Check with the manager.</p>';
  else{const o=(D.orders[d]||{})[b.id];
-  if(o)h+='<p class="ok"><b>Your choice is saved and locked.</b> Only the manager can change it.</p><table>'+S.map(([s,l])=>'<tr><td>'+l+'</td><td>'+(A(o[s]).length?A(o[s]).map(x=>esc(lbl(x))+' — '+rs(x.p*qn(x))).join('<br>'):'<span class="m">Skipped</span>')+(o.gu&&A(o.gu[s]).length?'<br><i>Guest '+esc(o.gu.name)+': '+A(o.gu[s]).map(x=>esc(lbl(x))).join(', ')+'</i>':'')+'</td></tr>').join('')+'</table>';
-  else if(closed(d))h+='<p class="bad">Choices for this day are closed. The marketer has already gone to market. Ask the manager if you need a change.</p>';
-  else{h+='<p class="note">You can choose until <b>'+CUT+':00 AM IST (India time) on '+fdate(d)+'</b>, or until the marketer goes to market, whichever is first. After that, ask the cook.</p><p class="m">Pick from each list. Use “Add another item” for more than one dish. You can choose only once. After you confirm, only the manager can change it.</p>';
-   S.forEach(([s,l])=>{if(items(d,s).length)h+='<h3>'+l+'</h3>'+slotSel('p',s,d,[])});
-   h+=guestBox('q',d,null)+'<div class="row"><button onclick="sub(\''+b.id+'\')">Confirm my choice</button></div>'}}
+  const edit=o&&!closed(d)&&EB==d+'|'+b.id;
+  if(o&&!edit){const can=!closed(d);
+   h+=can?'<p class="ok"><b>Your choice is saved.</b></p><p class="note">You can add or remove meals until <b>'+CUT+':00 AM IST (India time) on '+fdate(d)+'</b>, or until the marketer goes to market, whichever is first.</p>':'<p class="ok"><b>Your choice is saved and locked.</b> The marketer has already gone to market. Ask the manager if you need a change.</p>';
+   h+='<div class="tw"><table>'+S.map(([s,l])=>{const g=o.gu?A(o.gu[s]):[];return '<tr><td>'+l+'</td><td>'+(A(o[s]).length?A(o[s]).map(x=>esc(lbl(x))+' — '+rs(x.p*qn(x))).join('<br>'):'<span class="m">Skipped</span>')+(g.length?'<br><i>Guest '+esc(o.gu.name)+': '+g.map(x=>esc(lbl(x))).join(', ')+'</i>':'')+'</td>'+(can?'<td class="n">'+(A(o[s]).length||g.length?'<button class="g" aria-label="Remove '+l.toLowerCase()+'" onclick="rmMeal(\''+b.id+'\',\''+s+'\')">Remove</button>':'')+'</td>':'')+'</tr>'}).join('')+'</table></div>';
+   if(can)h+='<div class="row"><button onclick="edMeal(\''+b.id+'\')">Add or change meals</button></div>'}
+  else if(!o&&closed(d))h+='<p class="bad">Choices for this day are closed. The marketer has already gone to market. Ask the manager if you need a change.</p>';
+  else{h+='<p class="note">You can choose until <b>'+CUT+':00 AM IST (India time) on '+fdate(d)+'</b>, or until the marketer goes to market, whichever is first. After that, ask the cook.</p><p class="m">Pick from each list. Use “Add another item” for more than one dish. Choose “None (skip)” to remove a dish.</p>';
+   const c=o||{};S.forEach(([s,l])=>{if(items(d,s).length||A(c[s]).length)h+='<h3>'+l+'</h3>'+slotSel('p',s,d,c[s])});
+   h+=guestBox('q',d,c.gu)+'<div class="row"><button onclick="sub(\''+b.id+'\')">'+(o?'Save changes':'Confirm my choice')+'</button>'+(o?'<button class="g" onclick="EB=\'\';R()">Cancel</button>':'')+'</div>'}}
  h+='</div>';if(b&&D.xitems.length)h+=xBox(b);return h}
-function sub(id){const d=BD||od();if(d!==od()||(d==today()&&ihr()>=CUT)){msg='Choices for '+fdate(d)+' are now closed (after '+CUT+':00 AM India time). Please ask the cook to add your meal.';R();return}if(closed(d)){msg='Choices are closed. The marketer has already gone to market.';R();return}const o=readOrder('p','q',d,{});if(!o)return;const t=ordCost(o),any=S.some(([s])=>o[s].length||(o.gu&&o.gu[s].length));
- if(!confirm(any?'Confirm? Total '+rs(t)+(o.gu?' (includes guest '+o.gu.name+')':'')+'. You cannot change this later.':'You chose no meals. Confirm skipping all meals on '+fdate(d)+'?'))return;
- (D.orders[d]=D.orders[d]||{})[id]=o;sv();msg='Saved. Thank you, '+esc(bn(id))+'.';BN='';R()}
+/* true while boarders may still add or remove meals for date d; otherwise sets the message */
+function canChoose(d){if(d!==od()||(d==today()&&ihr()>=CUT)){msg='Choices for '+fdate(d)+' are now closed (after '+CUT+':00 AM India time). Please ask the cook or the manager.';EB='';R();return false}if(closed(d)){msg='Choices are closed. The marketer has already gone to market.';EB='';R();return false}return true}
+/* keep the cook's "added late" notes only for meals the boarder did not touch */
+function keepLate(old,o){const L=A(old.late).filter(e=>eq(A(old[e.s]),A(o[e.s])));if(L.length)o.late=L;else delete o.late}
+function sub(id){const d=BD||od();if(!canChoose(d))return;const old=(D.orders[d]||{})[id],o=readOrder('p','q',d,old||{});if(!o)return;const t=ordCost(o),any=S.some(([s])=>o[s].length||(o.gu&&o.gu[s].length));
+ if(!confirm(any?(old?'Save changes? New total ':'Confirm? Total ')+rs(t)+(o.gu?' (includes guest '+o.gu.name+')':'')+'.':(old?'Remove all meals on '+fdate(d)+'?':'You chose no meals. Confirm skipping all meals on '+fdate(d)+'?')))return;
+ if(!canChoose(d))return;if(old)keepLate(old,o);
+ (D.orders[d]=D.orders[d]||{})[id]=o;sv();msg=(old?'Changes saved. Thank you, ':'Saved. Thank you, ')+esc(bn(id))+'.';if(!old)BN='';EB='';R()}
+function edMeal(id){const d=BD||od();if(!canChoose(d))return;EB=d+'|'+id;R()}
+function rmMeal(id,s){const d=BD||od();if(!canChoose(d))return;const meal=S.find(z=>z[0]==s)[1].toLowerCase(),cur=(D.orders[d]||{})[id];if(!cur)return;
+ if(!confirm('Remove '+meal+(cur.gu&&A(cur.gu[s]).length?' (yours and your guest’s)':'')+' on '+fdate(d)+' for '+bn(id)+'?'))return;
+ if(!canChoose(d))return;const old=(D.orders[d]||{})[id];if(!old)return;const o=Object.assign({},old);o[s]=[];
+ if(o.gu){const g=Object.assign({},o.gu);g[s]=[];if(S.some(([k])=>A(g[k]).length))o.gu=g;else delete o.gu}
+ keepLate(old,o);D.orders[d][id]=o;sv();msg='Removed '+meal+'.';R()}
 function xBox(b){const L=D.extras.filter(x=>x.b==b.id&&x.date==today());
  return '<div class="box"><h2>Add egg and snacks for '+new Date(today()+'T00:00').toDateString()+'</h2><p class="m">Took something extra at the meal? Add it here. It is added to your bill for this date.</p><label for="bx">Item</label><select id="bx">'+D.xitems.map((x,i)=>'<option value="'+i+'">'+esc(x.n)+' — '+rs(x.p)+'</option>').join('')+'</select><label for="bq">How many</label><input id="bq" type="number" min="1" max="10" value="1" style="width:90px"><div class="row"><button onclick="selfX('+b.id+')">Add to my bill</button></div>'+(L.length?'<p class="m">Added on '+fdate(today())+': '+L.map(x=>esc(x.item)+' × '+x.qty).join(', ')+'</p>':'')+'</div>'}
 function selfX(id){const x=D.xitems[+$('bx').value],qy=pInt($('bq').value);if(!x)return;if(!(qy>=1&&qy<=10)){alert('Enter a whole number from 1 to 10.');return}
