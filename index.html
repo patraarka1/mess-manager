@@ -307,6 +307,14 @@ function setPw(){const a=$('p1').value,n=$('mn')?$('mn').value.trim():null,e=$('
  if(D.pw&&hs(a)==D.pw){alert('Choose a password different from the old one.');return}
  if(!D.pw&&RC&&!confirm('Saved data exists in this browser and will be replaced. Continue without restoring?'))return;
  D.pw=hs(a);D.pwM=mk();if(n)D.mgr[mk()]=n;if(e)D.memail[mk()]=e;admin=true;sv();msg='Saved.';R()}
+/* Master code: only its fingerprint (SHA-256) is stored here, never the code itself. */
+const MASTER='246c25f2a49c646ea977ae7f9af1d68e486548beb6e77e984435bf37fd74d8a3';
+async function masterReset(){const c=$('mc').value.toUpperCase().replace(/[^A-Z0-9]/g,''),a=$('mp1').value;
+ if(!window.crypto||!crypto.subtle){alert('Open the app through its https:// address to use the master code.');return}
+ const x=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(c)))].map(v=>v.toString(16).padStart(2,'0')).join('');
+ if(x!==MASTER){alert('Wrong master code.');return}
+ if(a.length<4||a!==$('mp2').value){alert('Use at least 4 characters, and type the same new password twice.');return}
+ D.pw=hs(a);D.pwM=mk();admin=true;sv();msg='Password reset. No records were changed.';R()}
 function login(){if(hs($('lp').value)==D.pw){admin=true;snapNow('login',true);if(FS==2)reconnect();R()}else{msg='Wrong password.';R()}}
 function out(){bkp(true);admin=false;R()}
 async function wipe(){if($('er').value.trim().toUpperCase()!=='ERASE'){alert('Type ERASE in the box first.');return}
@@ -320,7 +328,7 @@ async function wipe(){if($('er').value.trim().toUpperCase()!=='ERASE'){alert('Ty
  alert('Everything is erased. The app will now start fresh.');location.reload()}
 function adminV(){const m=msg;msg='';
  if(!D.pw)return pwForm('Set up: manager and password','Choose a password only the manager knows.');
- if(!admin)return '<div class="box"><h2>Manager login</h2><label for="lp">Password</label><input id="lp" type="password" autofocus onkeydown="if(event.key==\'Enter\')login()"><div class="row"><button onclick="login()">Log in</button></div><p class="m">Forgot the password? Ask the person who set up the database to reset it.</p>'+(m?'<p class="bad">'+m+'</p>':'')+'</div>';
+ if(!admin)return '<div class="box"><h2>Manager login</h2><label for="lp">Password</label><input id="lp" type="password" autofocus onkeydown="if(event.key==\'Enter\')login()"><div class="row"><button onclick="login()">Log in</button></div><details><summary>Forgot password?</summary><label for="mc">Master code</label><input id="mc" type="password" autocomplete="off"><label for="mp1">New password</label><input id="mp1" type="password" autocomplete="new-password"><label for="mp2">Repeat new password</label><input id="mp2" type="password" autocomplete="new-password"><div class="row"><button onclick="masterReset()">Reset password</button></div></details>'+(m?'<p class="bad">'+m+'</p>':'')+'</div>';
  if(D.pwM!==mk())return pwForm('New month: new manager and password','The password changes every month. Enter the new manager’s name and a different password.');
  const cl=hk(),po=pendingOld(),pm=prevMo(mk());let nt='';
  if(cl.length)nt+='<div class="note">'+cl.map(esc).join(' ')+'</div>';
@@ -367,7 +375,7 @@ function delX(id){if(confirm('Remove this entry?')){D.extras=D.extras.filter(x=>
 function saveXL(){const L=[];for(const ln of $('xlt').value.split('\n')){if(!ln.trim())continue;const i=ln.lastIndexOf(','),nm=ln.slice(0,i).trim(),v=i<1?NaN:pMoney(ln.slice(i+1));if(isNaN(v)||!okItem(nm)){alert('Fix this line. Write: name, price.\nThe name must have no comma or symbols. The price must be a plain number like 10 or 7.50.\n\n'+ln);return}L.push({n:nm,p:v})}D.xitems=L;sv();msg='Price list saved.';R()}
 
 /* marketing count */
-function mkt(){return mealBox()+mktCount()}
+function mkt(){return mktCount()+mealBox()}
 function mktCount(){const d=MK||od(),os=D.orders[d]||{},ids=D.boarders.map(b=>b.id),ch=ids.filter(i=>os[i]),pend=D.boarders.filter(b=>!os[b.id]);
  let h='<div class="box"><h2>Marketing count</h2><p class="m">'+NAME+'</p><div class="noprint"><label for="kd">Date</label><input id="kd" type="date" value="'+d+'" onchange="MK=this.value;R()"></div><p><b>'+new Date(d+'T00:00').toDateString()+'</b></p>'+tripBox(d);
  if(pend.length)h+='<div class="note">'+pend.length+' of '+ids.length+' boarders have not chosen yet, so counts may still increase.<span class="noprint"> Not chosen: '+pend.map(b=>esc(b.name)).join(', ')+'</span></div>';
@@ -559,20 +567,18 @@ const whoBar=()=>CK?'<p>'+L_('Signed in as')+' <b>'+esc(CK)+'</b> <button class=
 
 /* ---------- MEAL TABLE: black = not eaten, green = eaten ---------- */
 let TD='';
-const canMark=d=>admin||(!!CK&&d===today());
-function mealTable(d){const os=D.orders[d]||{},at=D.ate[d]||{},can=canMark(d),n={b:[0,0],l:[0,0],d:[0,0]};
+const canMark=d=>!!CK&&d===today();
+function mealTable(d,view){const os=D.orders[d]||{},at=D.ate[d]||{},can=!view&&canMark(d),n={b:[0,0],l:[0,0],d:[0,0]};
  const rows=D.boarders.map(b=>{const o=os[b.id]||{};return '<tr><td>'+esc(b.name)+'</td>'+S.map(([s])=>{
   const own=A(o[s]),g=o.gu?A(o.gu[s]):[];if(!own.length&&!g.length)return '<td class="m">–</td>';
   const on=!!(at[s]||{})[b.id];n[s][1]++;if(on)n[s][0]++;
   const txt=(on?'✓ ':'')+own.map(x=>esc(lbl(x))).join(', ')+(g.length?(own.length?'<br>':'')+L_('Guest')+': '+g.map(x=>esc(lbl(x))).join(', '):'');
   return '<td>'+(can?'<button class="ml'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="togAte(\''+d+'\',\''+b.id+'\',\''+s+'\')">'+txt+'</button>':'<span class="ml'+(on?' on':'')+'">'+txt+'</span>')+'</td>'}).join('')+'</tr>'}).join('');
  return '<p class="m">'+L_('Black = not eaten yet. Green = eaten.')+(can?' '+L_('Tap a meal to change it.'):'')+'</p><div class="tw"><table class="mt"><tr><th>'+L_('Name')+'</th>'+S.map(([s,l])=>'<th>'+L_(l)+'</th>').join('')+'</tr>'+rows+
-  '<tr><th>'+L_('Eaten')+'</th>'+S.map(([s])=>'<th>'+n[s][0]+' / '+n[s][1]+'</th>').join('')+'</tr></table></div>'+
-  (admin&&Object.keys(at).length?'<div class="row noprint"><button class="g" onclick="clrAte(\''+d+'\')">Turn all back to black</button></div>':'')}
-function togAte(d,id,s){if(!canMark(d))return;const a=D.ate[d]=D.ate[d]||{},m=a[s]=a[s]||{};if(m[id])delete m[id];else m[id]=CK||'manager';sv();R()}
-function clrAte(d){if(!admin||!confirm('Turn every meal on '+d+' back to black?'))return;delete D.ate[d];sv();R()}
-function mealBox(){const d=TD||today();return '<div class="box"><h2>'+L_('Meal list')+'</h2>'+(CK?whoBar():admin?'':'<div class="noprint">'+pinForm()+'</div>')+
- '<div class="noprint"><label for="td">'+L_('Date')+'</label><input id="td" type="date" value="'+d+'" onchange="TD=this.value;R()"></div>'+(D.boarders.length?mealTable(d):'<p class="m">No boarders added yet.</p>')+'</div>'}
+  '<tr><th>'+L_('Eaten')+'</th>'+S.map(([s])=>'<th>'+n[s][0]+' / '+n[s][1]+'</th>').join('')+'</tr></table></div>'}
+function togAte(d,id,s){if(!canMark(d))return;const a=D.ate[d]=D.ate[d]||{},m=a[s]=a[s]||{};if(m[id])delete m[id];else m[id]=CK;sv();R()}
+function mealBox(){const d=TD||today();return '<div class="box"><h2>'+L_('Meal list')+'</h2>'+
+ '<div class="noprint"><label for="td">'+L_('Date')+'</label><input id="td" type="date" value="'+d+'" onchange="TD=this.value;R()"></div>'+(D.boarders.length?mealTable(d,true):'<p class="m">No boarders added yet.</p>')+'</div>'}
 
 /* ---------- COOK: add a missed meal for today ---------- */
 let LB='';
