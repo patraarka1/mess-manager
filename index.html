@@ -641,7 +641,7 @@ function tripBox(d){const tr=D.trips[d],m=msg;msg='';let h='<div class="noprint"
   if(d<today())return h+'<p class="m">No marketing trip was recorded for this date.</p></div>';
   return h+'<p class="m">Boarders can add or change meals for this date until you tap “I am going to market”. After that, all choices for this date are locked.</p><label for="mkn">Your name</label><input id="mkn" data-nm="1" value="'+esc(MKN)+'" oninput="MKN=this.value" autocomplete="off"><label for="mka">Advance taken (₹)</label><input id="mka" type="number" min="0" step="any" value="'+esc(MKA)+'" oninput="MKA=this.value" style="width:150px"><div class="row"><button onclick="goMkt(\''+d+'\')">I am going to market</button></div></div>'}
  const secs=secsOf(tr),sp=tripSp(tr),bal=rn(tr.adv-sp);
- h+='<p><b>'+esc(tr.name)+'</b> went to market on '+tIST(tr.at)+' IST. Advance: <b>'+rs(tr.adv)+'</b>. <span class="ok">Boarder choices for this date are locked.</span></p>';
+ h+='<p><b>'+esc(tr.name)+'</b> '+(tr.by=='manager'?'went to market (added later by the manager)':'went to market on '+tIST(tr.at)+' IST')+'. Advance: <b>'+rs(tr.adv)+'</b>. <span class="ok">Boarder choices for this date are locked.</span></p>';
  if(admin)h+='<div class="row"><button class="r" onclick="cancelTrip(\''+d+'\')">Cancel this trip (manager)</button></div>';
  if(tr.done)h+='<table>'+secs.map(s=>'<tr><td>'+esc(s)+'</td><td class="n">'+rs(+tr.sp[s]||0)+'</td></tr>').join('')+'</table><p class="m">Spending is finished and locked.</p>';
  else h+='<p class="m">Enter what you spent in each section, then save. You can save more than once; tap “Save and finish” when done.</p>'+secs.map((s,i)=>'<div class="row"><span style="min-width:150px">'+esc(s)+'</span><input id="sp'+i+'" type="number" min="0" step="any" value="'+(tr.sp[s]||'')+'" style="width:130px" aria-label="'+esc(s)+'"></div>').join('')+'<div class="row"><button onclick="saveSp(\''+d+'\',0)">Save spending</button><button class="g" onclick="saveSp(\''+d+'\',1)">Save and finish</button></div>';
@@ -655,10 +655,24 @@ function saveSp(d,fin){const tr=D.trips[d];if(!tr||!tr.gone||tr.done)return;cons
  if(fin&&!confirm('Finish and lock your spending?'))return;tr.sp=sp;tr.done=!!fin;sv();msg=fin?'Spending saved and locked.':'Spending saved.';R()}
 
 /* ---------- MANAGER: market trips ---------- */
-function mtV(){const m=GM||mk(),ks=Object.keys(D.trips).filter(k=>k.startsWith(m)).sort().reverse();let tot=0,h='<div class="box"><h2>Marketing trips</h2><label for="gm">Month</label><input id="gm" type="month" value="'+m+'" onchange="GM=this.value;R()">';
+let MT='list';
+function mtTabs(){return '<div class="tabs">'+[['list','All trips'],['add','Add past trip']].map(([k,l])=>'<button class="'+(MT==k?'':'g')+'" onclick="MT=\''+k+'\';R()">'+l+'</button>').join('')+'</div>'}
+function mtAdd(){return mtTabs()+'<div class="box"><h2>Add a past trip</h2><p class="m">For a trip that was done without tapping “I am going to market”. You can enter dates from '+fdate(prevMo(mk())+'-01')+' to today.</p><label for="pd">Meal date</label><input id="pd" type="date" min="'+prevMo(mk())+'-01" max="'+today()+'"><label for="pn">Marketer name</label><input id="pn" data-nm="1" autocomplete="off"><label for="pa">Advance taken (₹)</label><input id="pa" type="number" min="0" step="any" style="width:150px"><h3>Spent (₹)</h3>'+D.msec.map((x,i)=>'<div class="row"><span style="min-width:150px">'+esc(x)+'</span><input id="ps'+i+'" type="number" min="0" step="any" style="width:130px" aria-label="'+esc(x)+'"></div>').join('')+'<div class="row"><button onclick="addPast()">Add trip</button></div></div>'}
+function addPast(){if(!admin)return;const d=$('pd').value,n=$('pn').value.trim(),av=$('pa').value.trim(),a=av===''?0:pMoney(av),m=d.slice(0,7);
+ if(!d||d>today()||d<prevMo(mk())+'-01'){alert('Choose a date from '+fdate(prevMo(mk())+'-01')+' to today.');return}
+ if(D.trips[d]&&D.trips[d].gone){alert('A trip is already recorded for '+fdate(d)+'. Cancel it under All trips first if it is wrong.');return}
+ if(D.settled[m]){alert(ml(m)+' is already settled. Undo the settlement in Month-end, add the trip, then apply it again.');return}
+ if(!okName(n)){alert('Enter the marketer’s name. '+NMHELP);return}
+ if(isNaN(a)){alert('Enter the advance as a plain number (0 if none).');return}
+ const sp={};for(let i=0;i<D.msec.length;i++){const v=$('ps'+i).value.trim(),x=v===''?0:pMoney(v);if(isNaN(x)){alert('Check the amount for '+D.msec[i]+'.');return}if(x>0)sp[D.msec[i]]=x}
+ const t=tripSp({sp});if(!(a>0||t>0)){alert('Enter an advance or at least one spent amount.');return}
+ if(!confirm('Add trip for '+fdate(d)+' by '+n+'?\nAdvance '+rs(a)+', spent '+rs(t)+'.'+(d==today()?'\nBoarders will no longer be able to change meals for today.':'')+(D.arch[m]?'\nDownload the '+ml(m)+' report again afterwards.':'')))return;
+ D.trips[d]={name:n,adv:a,gone:true,at:Date.now(),on:d,sp,done:true,by:'manager'};delete D.arch[m];GM=m;MT='list';sv();msg='Past trip added for '+fdate(d)+'.';R()}
+
+function mtV(){if(MT=='add')return mtAdd();const m=GM||mk(),ks=Object.keys(D.trips).filter(k=>k.startsWith(m)).sort().reverse();let tot=0,h=mtTabs()+'<div class="box"><h2>Marketing trips</h2><label for="gm">Month</label><input id="gm" type="month" value="'+m+'" onchange="GM=this.value;R()">';
  if(!ks.length)h+='<p class="m">No trips this month.</p>';
  else{h+='<div class="tw"><table><tr><th>Meal date</th><th>Marketer</th><th class="n">Advance</th><th class="n">Spent</th><th class="n">Advance − spent</th><th>Status</th><th></th></tr>';
-  ks.forEach(k=>{const z=D.trips[k],sp=tripSp(z);tot+=sp;h+='<tr><td>'+k+'</td><td>'+esc(z.name)+'</td><td class="n">'+rs(z.adv)+'</td><td class="n">'+rs(sp)+'</td><td class="n">'+rs(z.adv-sp)+'</td><td>'+(!z.gone?'Not gone':z.done?'Finished':'Spending open')+'</td><td><button class="g" onclick="cancelTrip(\''+k+'\')">Cancel trip</button></td></tr>'});
+  ks.forEach(k=>{const z=D.trips[k],sp=tripSp(z);tot+=sp;h+='<tr><td>'+k+'</td><td>'+esc(z.name)+(z.by=='manager'?' <span class="m">(added by manager)</span>':'')+'</td><td class="n">'+rs(z.adv)+'</td><td class="n">'+rs(sp)+'</td><td class="n">'+rs(z.adv-sp)+'</td><td>'+(!z.gone?'Not gone':z.done?'Finished':'Spending open')+'</td><td><button class="g" onclick="cancelTrip(\''+k+'\')">Cancel trip</button></td></tr>'});
   h+='</table></div><p class="m">Total marketing spend this month: <b>'+rs(tot)+'</b></p>'}
  h+='</div>';return h}
 
