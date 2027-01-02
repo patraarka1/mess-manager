@@ -364,6 +364,25 @@ function adminV(){const m=msg;msg='';
 function bal(){const BF=Object.values(D.open).some(v=>Math.abs(v)>.005);let tot=0,h='<div class="box"><h2>Remaining balance</h2><div class="tw"><table><tr><th>Name</th><th>Room</th>'+(BF?'<th class="n">Brought forward</th>':'')+'<th class="n">Added</th><th class="n">Meals</th><th class="n">Extras</th><th class="n">Adjust</th><th class="n">Remaining</th></tr>';
  D.boarders.forEach(b=>{const r=bal0(b.id);tot+=r;h+='<tr><td>'+esc(b.name)+'</td><td>'+esc(b.room||'')+'</td>'+(BF?'<td class="n">'+rs(D.open[b.id]||0)+'</td>':'')+'<td class="n">'+rs(added(b.id))+'</td><td class="n">'+rs(mealS(b.id))+'</td><td class="n">'+rs(xS(b.id))+'</td><td class="n">'+rs(adjS(b.id))+'</td><td class="n '+(r<D.low?'bad':'')+'">'+rs(r)+'</td></tr>'});
  return h+'</table></div><p class="m">Red = below '+rs(D.low)+'. Total held for boarders: '+rs(tot)+'</p><button class="g" onclick="rep(\'\')">Download full report (CSV)</button></div>'}
+/* ---------- MANAGER: calculation ---------- */
+let CM='';
+function calcBox(){return '<div class="box"><h2>Calculation</h2><p class="m">Sheets: total counts, money, market trips, other spendings, and one sheet for each boarder.</p><div class="row"><input id="cm" type="month" aria-label="Month" min="'+prevMo(mk())+'" max="'+mk()+'" value="'+(CM||mk())+'" onchange="CM=this.value"><button onclick="xCalc()">Download calculation (Excel)</button></div></div>'}
+function calcSheets(m){const C=bCols(m),bs=D.boarders.map(b=>bSheet(b,m,C));
+ /* total counts: same item columns as the boarder sheets; each row is that sheet's TOTAL line */
+ const head=[XL(NAME),XL('Total meal and extra counts: '+ml(m)),[],XH([''].concat(C.cols.map(c=>c.l))),XH(['Name'].concat(C.cols.map(c=>c.n)))],sum=C.cols.map(()=>0);
+ const add=(name,v)=>{v.forEach((n,i)=>sum[i]+=n);head.push([name].concat(v))};
+ D.boarders.forEach((b,i)=>{const r=bs[i].rows;add(b.name,r[r.length-1].slice(1,1+C.cols.length).map(c=>c.v))});
+ const cash=D.extras.filter(x=>!x.b&&inM(x.date,m));
+ if(cash.length){cash.forEach(x=>{if(!C.cols.some(c=>c.k=='x'&&c.n==x.item)){C.cols.push({k:'x',n:x.item});sum.push(0);head[3].push({v:'Extra',s:1});head[4].push({v:x.item,s:1})}});
+  add('Guest / cash sale',C.cols.map(c=>c.k=='x'?cash.filter(x=>x.item==c.n).reduce((a,x)=>a+x.qty,0):0))}
+ head.push(XT(['TOTAL'].concat(sum)));
+ const money=[XL(NAME),XL('Money: '+ml(m)+' (balance is as on '+today()+')'),[],XH(['Name','Room','Added ₹','Meals ₹','Extras ₹','Adjustment ₹','Balance now ₹'])];
+ const t=[0,0,0,0,0];let held=0,due=0;
+ D.boarders.forEach(b=>{const v=[added(b.id,m),mealS(b.id,m),xS(b.id,m),adjS(b.id,m),bal0(b.id)].map(rn);v.forEach((n,i)=>t[i]+=n);if(v[4]>0)held+=v[4];else due-=v[4];money.push([b.name,b.room||''].concat(v))});
+ money.push(XT(['TOTAL',''].concat(t.map(rn))),[],['Money held for boarders ₹','',rn(held)],['Money due from boarders ₹','',rn(due)]);
+ return [{n:'Total counts',rows:head},{n:'Money',rows:money},{n:'Market trips',rows:marketRows(k=>inM(k,m))},{n:'Other spendings',rows:gsRows(k=>inM(k,m))},...bs]}
+function xCalc(){if(!admin)return;const m=CM||mk();if(!D.boarders.length){alert('No boarders added yet.');return}
+ dlx('MSA1-calculation-'+m+'.xlsx',calcSheets(m))}
 function repRows(m){const BF=!m&&Object.values(D.open).some(v=>Math.abs(v)>.005),r=[[NAME],['Report',m?ml(m):'All time'],['Manager',m?(D.mgr[m]||''):Object.keys(D.mgr).sort().map(k=>k+': '+D.mgr[k]).join('; ')],[],['Name','Room'].concat(BF?['Brought forward (older months)']:[],['Added','Meals','Extras','Adjustment','Balance now'])];
  D.boarders.forEach(b=>r.push([b.name,b.room||''].concat(BF?[D.open[b.id]||0]:[],[added(b.id,m),mealS(b.id,m),xS(b.id,m),adjS(b.id,m),bal0(b.id)])));
  r.push([],['MONEY ADDED'],['Date','Name','Amount','Note']);D.dep.filter(x=>inM(x.date,m)).forEach(x=>r.push([x.date,bn(x.b),x.amt,x.note||'']));
@@ -746,7 +765,7 @@ function delGS(id){if(confirm('Remove this entry?')){D.gs=D.gs.filter(x=>x.id!=i
 function saveGC(){const L=[];let bad=null;$('gcl').value.split('\n').forEach(x=>{x=x.trim();if(bad!==null||!x)return;if(!okItem(x))bad=x;else if(!L.includes(x))L.push(x)});if(bad!==null){alert('Fix this category: '+bad+'\nUse letters, numbers, spaces and . ( ) & / + - only. No commas.');return}if(!L.length){alert('Add at least one category.');return}D.gcats=L;sv();msg='Categories saved.';R()}
 
 /* ---------- MANAGER: reports + cooks ---------- */
-function rpV(){return lastBox()+'<div class="box"><h2>Day report (Excel)</h2><p class="m">Sheets: marketing list (name × meal items), totals, marketer spending, general spending.</p><div class="row"><input id="rd" type="date" value="'+(RD||today())+'" onchange="RD=this.value"><button onclick="xDay($(\'rd\').value)">Download day</button></div></div>'+
+function rpV(){return lastBox()+calcBox()+'<div class="box"><h2>Day report (Excel)</h2><p class="m">Sheets: marketing list (name × meal items), totals, marketer spending, general spending.</p><div class="row"><input id="rd" type="date" value="'+(RD||today())+'" onchange="RD=this.value"><button onclick="xDay($(\'rd\').value)">Download day</button></div></div>'+
  '<div class="box"><h2>Month report (Excel)</h2><p class="m">Sheets: month summary by date, item totals, per-boarder totals, marketer spending, general spending, plus one sheet for every day.</p><div class="row"><input id="rmo" type="month" value="'+(RM||mk())+'" onchange="RM=this.value"><button onclick="xMonth($(\'rmo\').value)">Download month</button></div></div>'}
 /* ===== KEEP TWO MONTHS + MONTH-END EMAIL ===== */
 const emOK=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e||'');
