@@ -276,8 +276,6 @@ function go(k){T=k;R();if(k=='bkt'){loadRP();kvkeys().then(a=>{SN=a.filter(x=>St
 
 /* ---------- BOARDER ---------- */
 let BD='',EB=''; /* EB = 'date|boarder id' while that boarder is changing a saved choice */
-function todayMenu(){const t=today();
- return '<div class="box"><h2>Menu</h2><p><b>Today: '+new Date(t+'T00:00').toDateString()+'</b>'+(special(t)?' — ★ Special day':'')+'</p>'+(S.some(([s])=>items(t,s).length)?'<div class="tw"><table>'+S.map(([s,l])=>'<tr><th>'+l+'</th><td>'+(items(t,s).length?items(t,s).map(x=>esc(x.n)+' — '+rs(x.p)+(x.pc?' per piece':'')).join('<br>'):'<span class="m">Not set</span>')+'</td></tr>').join('')+'</table></div>':'<p class="m">Today’s menu is not set yet.</p>')+'</div>'}
 function boarderV(){const d=od();BD=d;const b0=d==today()?'today':'tomorrow',b=D.boarders.find(x=>x.name.toLowerCase()==BN.trim().toLowerCase());
  let h='<div class="box"><h2>Choose meals for '+new Date(d+'T00:00').toDateString()+'</h2>';
  h+='<label for="nm">Your name</label><select id="nm" onchange="BN=this.value;BS=1;EB=\'\';R()"><option value="">Select your name</option>'+D.boarders.map(x=>'<option value="'+esc(x.name)+'"'+(x.name.toLowerCase()==BN.trim().toLowerCase()?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>';
@@ -298,7 +296,7 @@ function boarderV(){const d=od();BD=d;const b0=d==today()?'today':'tomorrow',b=D
   else{h+='<p class="note">You can choose until <b>'+CUT+':00 AM IST (India time) on '+fdate(d)+'</b>, or until the marketer goes to market, whichever is first. After that, ask the cook.</p><p class="m">Pick from each list. Use “Add another item” for more than one dish. Choose “None (skip)” to remove a dish.</p>';
    const c=o||{};S.forEach(([s,l])=>{if(items(d,s).length||A(c[s]).length)h+='<h3>'+l+'</h3>'+slotSel('p',s,d,c[s])});
    h+=guestBox('q',d,c.gu)+'<div class="row"><button onclick="sub(\''+b.id+'\')">'+(o?'Save changes':'Confirm my choice')+'</button>'+(o?'<button class="g" onclick="EB=\'\';R()">Cancel</button>':'')+'</div>'}}
- h+='</div>';if(b&&D.xitems.length)h+=xBox(b);return h+todayMenu()}
+ h+='</div>';if(b&&D.xitems.length)h+=xBox(b);return h}
 /* true while boarders may still add or remove meals for date d; otherwise sets the message */
 function canChoose(d){if(d!==od()||(d==today()&&ihr()>=CUT)){msg='Choices for '+fdate(d)+' are now closed (after '+CUT+':00 AM India time). Please ask the cook or the manager.';EB='';R();return false}if(closed(d)){msg='Choices are closed. The marketer has already gone to market.';EB='';R();return false}return true}
 /* keep the cook's "added late" notes only for meals the boarder did not touch */
