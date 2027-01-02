@@ -429,7 +429,29 @@ function saveOrd(){const d=OD||od(),old=(D.orders[d]||{})[OB]||{},o=readOrder('e
 function clrOrd(){const d=OD||od();if(D.orders[d]){delete D.orders[d][OB];sv()}msg='Order cleared.';R()}
 
 /* boarders */
-function bo(){return '<div class="box"><h2>Add boarders</h2><p class="m">One per line: name, room (room is optional). You can paste a whole list.</p><textarea id="bl"></textarea><div class="row"><button onclick="addB()">Add to list</button></div></div><div class="box"><h2>Current boarders ('+D.boarders.length+')</h2><p class="m">Use Top, &#9650;, &#9660; and Bottom to set the order. This order is used in every list and dropdown.</p><div class="tw"><table>'+D.boarders.map((b,i,a)=>'<tr><td>'+esc(b.name)+'</td><td>'+esc(b.room||'')+'</td><td style="white-space:nowrap"><button class="g" title="Move to top" aria-label="Move '+esc(b.name)+' to top" onclick="mvB('+b.id+',\'t\')"'+(i==0?' disabled':'')+'>Top</button> <button class="g" title="Move up" aria-label="Move '+esc(b.name)+' up" onclick="mvB('+b.id+',\'u\')"'+(i==0?' disabled':'')+'>&#9650;</button> <button class="g" title="Move down" aria-label="Move '+esc(b.name)+' down" onclick="mvB('+b.id+',\'d\')"'+(i==a.length-1?' disabled':'')+'>&#9660;</button> <button class="g" title="Move to bottom" aria-label="Move '+esc(b.name)+' to bottom" onclick="mvB('+b.id+',\'b\')"'+(i==a.length-1?' disabled':'')+'>Bottom</button></td><td><button class="g" onclick="delB('+b.id+')">Remove</button></td></tr>').join('')+'</table></div></div>'}
+let BM='';
+/* one row per day; one column per item, grouped by meal. Same columns on every sheet */
+function bCols(m){const y=+m.slice(0,4),mo=+m.slice(5),len=new Date(y,mo,0).getDate(),C={b:new Set(),l:new Set(),d:new Set(),x:new Set()};
+ let last=m<mk()?m+'-'+len:today();
+ Object.keys(D.orders).forEach(d=>{if(inM(d,m)&&d>last&&Object.keys(D.orders[d]).length)last=d});
+ const days=[];for(let i=1;i<=len;i++){const d=m+'-'+String(i).padStart(2,'0');if(d<=last)days.push(d)}
+ days.forEach(d=>{S.forEach(([k])=>{items(d,k).forEach(x=>C[k].add(x.n));Object.values(D.orders[d]||{}).forEach(o=>A(o[k]).concat(o.gu?A(o.gu[k]):[]).forEach(x=>C[k].add(x.n)))})});
+ D.xitems.forEach(x=>C.x.add(x.n));D.extras.forEach(x=>{if(x.b&&inM(x.date,m))C.x.add(x.item)});
+ const cols=[];S.concat([['x','Extra']]).forEach(([k,l])=>[...C[k]].forEach(n=>cols.push({k,l,n})));
+ return {days,cols}}
+function bSheet(b,m,{days,cols}){const r=[XL(NAME),XL(b.name+(b.room?' ('+b.room+')':'')+' — '+ml(m)),[],
+  XH([''].concat(cols.map(c=>c.l),['',''])),XH(['Date'].concat(cols.map(c=>c.n),['Guest (included)','Amount ₹']))];
+ const tot=cols.map(()=>0);let sum=0;
+ days.forEach(d=>{const o=(D.orders[d]||{})[b.id]||{},q={};let amt=0,guest=false;
+  const add=(k,n,c,a)=>{q[k+'|'+n]=(q[k+'|'+n]||0)+c;amt+=a};
+  S.forEach(([k])=>{A(o[k]).forEach(x=>add(k,x.n,qn(x),x.p*qn(x)));if(o.gu)A(o.gu[k]).forEach(x=>{guest=true;add(k,x.n,qn(x),x.p*qn(x))})});
+  D.extras.filter(x=>x.b==b.id&&x.date==d).forEach(x=>add('x',x.item,x.qty,x.amt));
+  sum+=amt;r.push([d].concat(cols.map((c,i)=>{const v=q[c.k+'|'+c.n]||0;tot[i]+=v;return v||''}),[guest?o.gu.name:'',rn(amt)]))});
+ r.push(XT(['TOTAL'].concat(tot,['',rn(sum)])));
+ return {n:b.name,rows:r}}
+function xBoarders(){if(!admin)return;const m=BM||mk();if(!D.boarders.length){alert('No boarders added yet.');return}
+ const c=bCols(m);dlx('MSA1-boarders-'+m+'.xlsx',D.boarders.map(b=>bSheet(b,m,c)))}
+function bo(){return '<div class="box"><h2>Boarder-wise Excel</h2><p class="m">One file with a separate sheet for each boarder: one row per day, with a column for each meal item and extra.</p><label for="bm">Month</label><input id="bm" type="month" min="'+prevMo(mk())+'" max="'+mk()+'" value="'+(BM||mk())+'" onchange="BM=this.value"><div class="row"><button onclick="xBoarders()">Download boarder sheets (Excel)</button></div></div><div class="box"><h2>Add boarders</h2><p class="m">One per line: name, room (room is optional). You can paste a whole list.</p><textarea id="bl"></textarea><div class="row"><button onclick="addB()">Add to list</button></div></div><div class="box"><h2>Current boarders ('+D.boarders.length+')</h2><p class="m">Use Top, &#9650;, &#9660; and Bottom to set the order. This order is used in every list and dropdown.</p><div class="tw"><table>'+D.boarders.map((b,i,a)=>'<tr><td>'+esc(b.name)+'</td><td>'+esc(b.room||'')+'</td><td style="white-space:nowrap"><button class="g" title="Move to top" aria-label="Move '+esc(b.name)+' to top" onclick="mvB('+b.id+',\'t\')"'+(i==0?' disabled':'')+'>Top</button> <button class="g" title="Move up" aria-label="Move '+esc(b.name)+' up" onclick="mvB('+b.id+',\'u\')"'+(i==0?' disabled':'')+'>&#9650;</button> <button class="g" title="Move down" aria-label="Move '+esc(b.name)+' down" onclick="mvB('+b.id+',\'d\')"'+(i==a.length-1?' disabled':'')+'>&#9660;</button> <button class="g" title="Move to bottom" aria-label="Move '+esc(b.name)+' to bottom" onclick="mvB('+b.id+',\'b\')"'+(i==a.length-1?' disabled':'')+'>Bottom</button></td><td><button class="g" onclick="delB('+b.id+')">Remove</button></td></tr>').join('')+'</table></div></div>'}
 function addB(){const L=[];let bad=null;
  $('bl').value.split('\n').forEach(l=>{l=l.replace(/\r/g,'');if(bad!==null||!l.trim())return;const p=l.split(','),n=p[0].trim(),r=(p[1]||'').trim();
   if(p.length>2||!okName(n)||(r&&!okRoom(r)))bad=l;else L.push({n,r})});
