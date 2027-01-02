@@ -43,6 +43,7 @@ let D=fix(ld()),BS=0,V='b',admin=false,T='bal',OD='',OB='',MK='',BN='',msg='',WM
 let LG=(()=>{try{return localStorage.getItem('msa1_lang')=='bn'?'bn':'en'}catch(e){return'en'}})();
 const BNE={'Cook':'রাঁধুনি','Boarder':'বোর্ডার','Marketing':'বাজার','Manager':'ম্যানেজার','The manager has not added any cook names yet.':'ম্যানেজার এখনও কোনো রাঁধুনির নাম যোগ করেননি।','No boarders added yet.':'এখনও কোনো বোর্ডার যোগ করা হয়নি।','Cook name':'রাঁধুনির নাম','Select your name':'আপনার নাম বাছুন','Select boarder':'বোর্ডার বাছুন','No egg/snack items set. Ask the manager to add them in Extras.':'ডিম/স্ন্যাকসের কোনো আইটেম ঠিক করা নেই। ম্যানেজারকে "Extras"-এ যোগ করতে বলুন।','Egg and snacks':'ডিম ও স্ন্যাকস','Item':'আইটেম','Items':'আইটেম','How many':'কয়টি','Add to boarder’s bill':'বোর্ডারের বিলে যোগ করুন','Today’s egg / snack count':'আজকের ডিম/স্ন্যাকসের হিসাব','Total:':'মোট:','By':'যিনি যোগ করেছেন','Undo':'বাতিল করুন','Guest / cash':'অতিথি / নগদ','boarder':'বোর্ডার','manager':'ম্যানেজার','Nothing added today.':'আজ কিছু যোগ করা হয়নি।','Add a missed meal (today)':'ছুটে যাওয়া খাবার যোগ করুন (আজ)','Breakfast':'সকালের জলখাবার','Lunch':'দুপুরের খাবার','Dinner':'রাতের খাবার','Meal':'খাবার','Added late today':'আজ দেরিতে যোগ করা','Today’s menu is not set. Ask the manager.':'আজকের মেনু ঠিক করা হয়নি। ম্যানেজারকে বলুন।','No items on today’s menu.':'আজকের মেনুতে কোনো আইটেম নেই।','No items on the menu.':'মেনুতে কোনো আইটেম নেই।','None (skip)':'কিছু না (বাদ)','pcs':'টি','+ Add another item':'+ আরেকটি আইটেম যোগ করুন','Select your name first.':'আগে আপনার নাম বাছুন।','Select a boarder.':'একজন বোর্ডার বাছুন।','Choose at least one dish.':'কমপক্ষে একটি খাবার বাছুন।','You can only undo your own entries.':'আপনি শুধু নিজের এন্ট্রি বাতিল করতে পারবেন।','You can only undo your own entries from today.':'আপনি শুধু আজকের নিজের এন্ট্রি বাতিল করতে পারবেন।','Choose a boarder, an item, and a quantity from 1 to 20.':'একজন বোর্ডার, একটি আইটেম এবং ১ থেকে ২০-এর মধ্যে সংখ্যা বাছুন।','You can add entries for':'আপনি শুধু','. Other dates are locked.':' এন্ট্রি যোগ করতে পারবেন। অন্য তারিখগুলি বন্ধ।','For a boarder who forgot to choose their meal, for example someone who has just come back from holiday. Pick the boarder, then the dish from':'যে বোর্ডার খাবার বাছতে ভুলে গেছেন, যেমন ছুটি থেকে সদ্য ফিরেছেন, তাঁর জন্য। বোর্ডার বাছুন, তারপর','today’s menu':'আজকের মেনু','. It is added to their bill. A meal the boarder has already chosen cannot be changed here.':'থেকে খাবার বাছুন। এটি তাঁর বিলে যোগ হবে। বোর্ডার আগেই যে খাবার বেছেছেন তা এখানে বদলানো যায় না।'};
 Object.assign(BNE,{'Marketer':'বাজারকারী','Meal list':'খাবারের তালিকা','Name':'নাম','Date':'তারিখ','Guest':'অতিথি','Eaten':'খেয়েছেন','Black = not eaten yet. Green = eaten.':'কালো = এখনও খাননি। সবুজ = খেয়েছেন।','Tap a meal to change it.':'বদলাতে খাবারের উপর চাপুন।','Cook: enter your 4-digit PIN':'রাঁধুনি: আপনার ৪ সংখ্যার পিন দিন','Unlock':'খুলুন','Wrong PIN. Ask the manager if you forgot it.':'ভুল পিন। ভুলে গেলে ম্যানেজারকে জিজ্ঞাসা করুন।','Signed in as':'সাইন ইন করেছেন','Log out':'লগ আউট'});
+Object.assign(BNE,{'Guest name':'অতিথির নাম','+ Add a guest':'+ অতিথি যোগ করুন','Remove guest':'অতিথি বাদ দিন','The guest’s meals are billed to the boarder.':'অতিথির খাবারের দাম বোর্ডারের বিলে যোগ হয়।'});
 Object.assign(BNE,{'Meals eaten today':'আজ যাঁরা খেয়েছেন','Ate:':'খেয়েছেন:','Nobody has chosen this meal today.':'আজ এই খাবার কেউ বাছেননি।','Tick each boarder after they have eaten. Only boarders who chose this meal are listed. Someone missing? Add their meal in “Add a missed meal” below.':'খাওয়া হয়ে গেলে বোর্ডারের নামে টিক দিন। শুধু যাঁরা এই খাবার বেছেছেন তাঁদের নাম আছে। কেউ বাদ পড়লে নিচে “ছুটে যাওয়া খাবার যোগ করুন”-এ যোগ করুন।'});
 const BNM={Breakfast:'সকালের জলখাবার',Lunch:'দুপুরের খাবার',Dinner:'রাতের খাবার',breakfast:'সকালের জলখাবার',lunch:'দুপুরের খাবার',dinner:'রাতের খাবার'};
 const bm=x=>x.split(', ').map(w=>BNM[w]||w).join(', ');
@@ -217,6 +218,8 @@ const CUT=8; /* hour (24h) in INDIA TIME (IST) when the meal-choosing day rolls 
 const IST=o=>new Date(Date.now()+19800000+(o||0)); /* the UTC getters of this object read as India wall-clock */
 const isoU=d=>d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
 const today=()=>isoU(IST()),tmr=()=>isoU(IST(864e5)),mk=()=>today().slice(0,7),ihr=()=>IST().getUTCHours(),od=()=>ihr()<CUT?today():tmr();
+/* marketer may enter today's trip until this hour (IST); boarder choices still close at CUT */
+const MCUT=12,md=()=>ihr()<MCUT?today():tmr(),mLate=d=>d===today()&&ihr()>=MCUT;
 const tIST=t=>new Date(t).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'});
 const ml=k=>new Date(k+'-01T00:00').toLocaleString('en-IN',{month:'long',year:'numeric'});
 const stamp=()=>{const n=IST();return today()+'-'+String(n.getUTCHours()).padStart(2,'0')+String(n.getUTCMinutes()).padStart(2,'0')};
@@ -295,7 +298,7 @@ function boarderV(){const d=od();BD=d;const b0=d==today()?'today':'tomorrow',b=D
 /* true while boarders may still add or remove meals for date d; otherwise sets the message */
 function canChoose(d){if(d!==od()||(d==today()&&ihr()>=CUT)){msg='Choices for '+fdate(d)+' are now closed (after '+CUT+':00 AM India time). Please ask the cook or the manager.';EB='';R();return false}if(closed(d)){msg='Choices are closed. The marketer has already gone to market.';EB='';R();return false}return true}
 /* keep the cook's "added late" notes only for meals the boarder did not touch */
-function keepLate(old,o){const L=A(old.late).filter(e=>eq(A(old[e.s]),A(o[e.s])));if(L.length)o.late=L;else delete o.late}
+function keepLate(old,o){const L=A(old.late).filter(e=>e.g?eq(A(old.gu&&old.gu[e.s]),A(o.gu&&o.gu[e.s])):eq(A(old[e.s]),A(o[e.s])));if(L.length)o.late=L;else delete o.late}
 function sub(id){const d=BD||od();if(!canChoose(d))return;const old=(D.orders[d]||{})[id],o=readOrder('p','q',d,old||{});if(!o)return;const t=ordCost(o),any=S.some(([s])=>o[s].length||(o.gu&&o.gu[s].length));
  if(!confirm(any?(old?'Save changes? New total ':'Confirm? Total ')+rs(t)+(o.gu?' (includes guest '+o.gu.name+')':'')+'.':(old?'Remove all meals on '+fdate(d)+'?':'You chose no meals. Confirm skipping all meals on '+fdate(d)+'?')))return;
  if(!canChoose(d))return;if(old)keepLate(old,o);
@@ -392,7 +395,7 @@ function saveXL(){const L=[];for(const ln of $('xlt').value.split('\n')){if(!ln.
 
 /* marketing count */
 function mkt(){return mktCount()+mealBox()}
-function mktCount(){const d=MK||od(),os=D.orders[d]||{},ids=D.boarders.map(b=>b.id),ch=ids.filter(i=>os[i]),pend=D.boarders.filter(b=>!os[b.id]);
+function mktCount(){const d=MK||md(),os=D.orders[d]||{},ids=D.boarders.map(b=>b.id),ch=ids.filter(i=>os[i]),pend=D.boarders.filter(b=>!os[b.id]);
  let h='<div class="box"><h2>Marketing count</h2><p class="m">'+NAME+'</p><div class="noprint"><label for="kd">Date</label><input id="kd" type="date" value="'+d+'" onchange="MK=this.value;R()"></div><p><b>'+new Date(d+'T00:00').toDateString()+'</b></p>'+tripBox(d);
  if(pend.length)h+='<div class="note">'+pend.length+' of '+ids.length+' boarders have not chosen yet, so counts may still increase.<span class="noprint"> Not chosen: '+pend.map(b=>esc(b.name)).join(', ')+'</span></div>';
  h+='<p>Boarders who chose: <b>'+ch.length+'</b>. Eating at least one meal: <b>'+ch.filter(i=>S.some(([s])=>A(os[i][s]).length)).length+'</b>.</p>';
@@ -401,7 +404,7 @@ function mktCount(){const d=MK||od(),os=D.orders[d]||{},ids=D.boarders.map(b=>b.
  const y=new Date(d+'T00:00');y.setDate(y.getDate()-1);const yd=iso(y),xc={};D.extras.filter(x=>x.date==yd).forEach(x=>xc[x.item]=(xc[x.item]||0)+x.qty);
  if(Object.keys(xc).length)h+='<h3>Extras used on '+yd+' (for reference)</h3><table>'+Object.keys(xc).map(n=>'<tr><td>'+esc(n)+'</td><td class="n">'+xc[n]+'</td></tr>').join('')+'</table>';
  return h+'<div class="row noprint"><button onclick="print()">Print</button><button class="g" onclick="xDay(\''+d+'\')">Download list (Excel)</button></div></div>'}
-function csvM(){const d=MK||od(),os=D.orders[d]||{},r=[[NAME],['Marketing count',d],[],['Meal','Item','People','Total pieces']];
+function csvM(){const d=MK||md(),os=D.orders[d]||{},r=[[NAME],['Marketing count',d],[],['Meal','Item','People','Total pieces']];
  S.forEach(([s,l])=>{const c={};for(const i in os){const o=os[i];A(o[s]).concat(o.gu?A(o.gu[s]):[]).forEach(x=>{const e=c[x.n]=c[x.n]||{n:0,q:0,pc:0};e.n++;e.q+=qn(x);if(x.pc)e.pc=1})}for(const n in c)r.push([l,n,c[n].n,c[n].pc?c[n].q:''])});dl('MSA1-count-'+d+'.csv',csv(r))}
 
 /* menu: weekly + special day */
@@ -535,7 +538,7 @@ function gsRows(f){const L=D.gs.filter(x=>f(x.date)).sort((a,b)=>a.date<b.date?-
  L.forEach(x=>{r.push([x.date,x.cat,x.desc||'',rn(x.amt)]);t+=x.amt;c[x.cat]=(c[x.cat]||0)+x.amt});
  if(!L.length)r.push(['No general spending recorded.']);else{r.push(XT(['TOTAL','','',rn(t)]),[],XH(['Category','','','Total ₹']));Object.keys(c).sort().forEach(k=>r.push([k,'','',rn(c[k])]))}return r}
 function xDay(d){if(!d){alert('Pick a date.');return}
- dlx('MSA1-day-'+d+'.xlsx',[daySheet(d),{n:'Totals',rows:itemRows([d],'Totals for '+fdate(d))},{n:'Marketer spending',rows:marketRows(k=>k==d)},{n:'General spending',rows:gsRows(k=>k==d)}])}
+ dlx('MSA1-day-'+d+'.xlsx',[daySheet(d),{n:'Totals',rows:itemRows([d],'Totals for '+fdate(d))},...(admin?[{n:'Marketer spending',rows:marketRows(k=>k==d)}]:[]),{n:'General spending',rows:gsRows(k=>k==d)}])}
 function xMonth(m,ret){if(!m){if(!ret)alert('Pick a month.');return null}const ds=monthDates(m);if(!ds.length){if(!ret)alert('No records found for '+ml(m)+'.');return null}
  const sum=[XL(NAME),XL('Monthly report: '+ml(m)+'   Manager: '+(D.mgr[m]||'—')),[],XH(['Date','Day','Breakfast (people)','Lunch (people)','Dinner (people)','Meal charges ₹','Extras qty','Extras ₹','Marketer','Advance ₹','Market spent ₹','General spent ₹','Total spent ₹'])];
  const T=[0,0,0,0,0,0,0,0,0];
@@ -608,25 +611,33 @@ function lateBox(t){const os=D.orders[t]||{};
     if(A(o[s]).length)h+='<p class="m">Already chosen: '+A(o[s]).map(x=>esc(lbl(x))).join(', ')+'</p>';
     else if(!items(t,s).length)h+='<p class="m">No items on today’s menu.</p>';
     else h+=slotSel('c',s,t,[])});
-   h+='<div class="row"><button onclick="lateAdd()">Add meal to '+esc(b.name)+'’s bill</button></div>'}}
+   h+=cookGuest(t,o.gu);
+    h+='<div class="row"><button onclick="lateAdd()">Add meal to '+esc(b.name)+'’s bill</button></div>'}}
  const E=[];for(const id in os){const o=os[id];A(o&&o.late).forEach(e=>E.push({b:id,e,o}))}
- if(E.length)h+='<h3>Added late today</h3><div class="tw"><table><tr><th>Boarder</th><th>Meal</th><th>Items</th><th>By</th><th></th></tr>'+E.sort((x,y)=>y.e.at-x.e.at).map(({b:id,e,o})=>'<tr><td>'+esc(bn(id))+'</td><td>'+esc((S.find(z=>z[0]==e.s)||['',e.s])[1])+'</td><td>'+A(o[e.s]).map(x=>esc(lbl(x))).join(', ')+'</td><td class="m">'+esc(e.ck)+'</td><td>'+(e.ck===CK?'<button class="g" onclick="lateUndo('+e.id+')">Undo</button>':'')+'</td></tr>').join('')+'</table></div>';
+ if(E.length)h+='<h3>Added late today</h3><div class="tw"><table><tr><th>Boarder</th><th>Meal</th><th>Items</th><th>By</th><th></th></tr>'+E.sort((x,y)=>y.e.at-x.e.at).map(({b:id,e,o})=>'<tr><td>'+esc(bn(id))+'</td><td>'+esc((S.find(z=>z[0]==e.s)||['',e.s])[1])+'</td><td>'+A(e.g?o.gu&&o.gu[e.s]:o[e.s]).map(x=>esc(lbl(x))).join(', ')+(e.g&&o.gu?'<br><span class="m">Guest: '+esc(o.gu.name)+'</span>':'')+'</td><td class="m">'+esc(e.ck)+'</td><td>'+(e.ck===CK?'<button class="g" onclick="lateUndo('+e.id+')">Undo</button>':'')+'</td></tr>').join('')+'</table></div>';
  return h+'</div>'}
+function cookGuest(t,g){g=g||{};const has=!!g.name;
+ return '<div class="row"><button type="button" class="g" id="cgbtn" onclick="cgTg()">'+L_('+ Add a guest')+'</button></div><div id="cgbox" style="display:none"><h3>Guest</h3><p class="m">'+L_('The guest’s meals are billed to the boarder.')+'</p><label for="cgn">Guest name</label><input id="cgn" data-nm="1" value="'+esc(g.name||'')+'"'+(has?' readonly':'')+'>'+S.map(([s,l])=>{const a=A(g[s]);return a.length?'<h3>'+l+'</h3><p class="m">Already chosen: '+a.map(x=>esc(lbl(x))).join(', ')+'</p>':items(t,s).length?'<h3>'+l+'</h3>'+slotSel('cg',s,t,[]):''}).join('')+'</div>'}
+function cgTg(){const b=$('cgbox'),on=b.style.display=='none';b.style.display=on?'block':'none';$('cgbtn').textContent=L_(on?'Remove guest':'+ Add a guest')}
 function lateAdd(){const t=today();if(!CK||!D.cooks.includes(CK)){alert('Select your name first.');return}
  const b=D.boarders.find(x=>x.id==LB);if(!b){alert('Select a boarder.');return}
- const o=(D.orders[t]||{})[b.id]||{},add={};let tot=0;
+ const o=(D.orders[t]||{})[b.id]||{},add={},gadd={};let tot=0;
  S.forEach(([s])=>{if(A(o[s]).length||!$('c'+s+'w'))return;const r=readSl('c',s,t,[]);if(r.length){add[s]=r;tot+=slotSum(r)}});
- const ks=Object.keys(add);if(!ks.length){alert('Choose at least one dish.');return}
- if(!confirm('Add '+ks.map(s=>S.find(z=>z[0]==s)[1]).join(', ')+' for '+b.name+' today? Total '+rs(tot)+'. This is added to their bill.'))return;
- const o2=Object.assign({},o);S.forEach(([s])=>{o2[s]=A(o2[s])});
- ks.forEach(s=>o2[s]=add[s]);
- o2.late=A(o2.late).concat(ks.map(s=>({id:uid(),s,ck:CK,at:Date.now()})));
+ const box=$('cgbox');let gn='';
+ if(box&&box.style.display!='none'){S.forEach(([s])=>{if(o.gu&&A(o.gu[s]).length)return;const r=readSl('cg',s,t,[]);if(r.length){gadd[s]=r;tot+=slotSum(r)}});
+  if(Object.keys(gadd).length){gn=o.gu?o.gu.name:$('cgn').value.trim();if(!gn){alert('Enter the guest’s name.');return}if(!o.gu&&!okName(gn)){alert('Guest name: '+NMHELP);return}}}
+ const ks=Object.keys(add),gks=Object.keys(gadd);if(!ks.length&&!gks.length){alert('Choose at least one dish.');return}
+ const nm=x=>x.map(s=>S.find(z=>z[0]==s)[1]).join(', ');
+ if(!confirm('Add '+[ks.length?nm(ks)+' for '+b.name:'',gks.length?nm(gks)+' for guest '+gn:''].filter(Boolean).join(' and ')+' today? Total '+rs(tot)+'. This is added to '+b.name+'’s bill.'))return;
+ const o2=Object.assign({},o);S.forEach(([s])=>{o2[s]=A(o2[s])});ks.forEach(s=>o2[s]=add[s]);
+ if(gks.length){const g=Object.assign({},o.gu,{name:gn});S.forEach(([s])=>{g[s]=A(g[s])});gks.forEach(s=>g[s]=gadd[s]);o2.gu=g}
+ o2.late=A(o2.late).concat(ks.map(s=>({id:uid(),s,ck:CK,at:Date.now()})),gks.map(s=>({id:uid(),s,g:1,ck:CK,at:Date.now()})));
  (D.orders[t]=D.orders[t]||{})[b.id]=o2;LB='';sv();msg='Added meal for '+esc(b.name)+' ('+rs(tot)+').';R()}
 function lateUndo(id){const t=today(),os=D.orders[t]||{};
  for(const bid in os){const o=os[bid],e=A(o&&o.late).find(x=>x.id==id);if(!e)continue;
   if(e.ck!==CK){alert('You can only undo your own entries.');return}
   if(!confirm('Remove this '+(S.find(z=>z[0]==e.s)||['',e.s])[1].toLowerCase()+' for '+bn(bid)+'?'))return;
-  o[e.s]=[];o.late=o.late.filter(x=>x.id!=id);if(!o.late.length)delete o.late;sv();R();return}}
+  if(e.g){if(o.gu){o.gu[e.s]=[];if(!S.some(([k])=>A(o.gu[k]).length))delete o.gu}}else o[e.s]=[];o.late=o.late.filter(x=>x.id!=id);if(!o.late.length)delete o.late;sv();R();return}}
 function cookAdd(){const t=today();if(!CK||!D.cooks.includes(CK)){alert('Select your name first.');return}
  const b=D.boarders.find(x=>x.id==$('cbd').value),it=D.xitems[+$('cit').value],qy=pInt($('cqy').value);
  if(!b||!it||!(qy>=1&&qy<=20)){alert('Choose a boarder, an item, and a quantity from 1 to 20.');return}
@@ -636,10 +647,12 @@ function cookUndo(id){const x=D.extras.find(e=>e.id==id);if(!x||x.ck!==CK||x.dat
  if(!confirm('Remove '+x.item+' × '+x.qty+' for '+bn(x.b)+'?'))return;D.extras=D.extras.filter(e=>e.id!=id);sv();R()}
 
 /* ---------- MARKETER ---------- */
-function tripBox(d){const tr=D.trips[d],m=msg;msg='';let h='<div class="noprint" style="border:1px solid var(--b);border-radius:6px;padding:12px;margin:10px 0"><h3 style="margin-top:0">Marketer</h3>'+(m?'<div class="note">'+m+'</div>':'');
+function tripBox(d){const tr=D.trips[d],m=msg;msg='';let h='<div class="noprint" style="border:1px solid var(--b);border-radius:6px;padding:12px;margin:10px 0"><h3 style="margin-top:0">Marketer — '+new Date(d+'T00:00').toDateString()+(d===today()?' (today)':d===tmr()?' (tomorrow)':'')+'</h3>'+(m?'<div class="note">'+m+'</div>':'');
  if(!tr||!tr.gone){
   if(d<today())return h+'<p class="m">No marketing trip was recorded for this date.</p></div>';
-  return h+'<p class="m">Boarders can add or change meals for this date until you tap “I am going to market”. After that, all choices for this date are locked.</p><label for="mkn">Your name</label><input id="mkn" data-nm="1" value="'+esc(MKN)+'" oninput="MKN=this.value" autocomplete="off"><label for="mka">Advance taken (₹)</label><input id="mka" type="number" min="0" step="any" value="'+esc(MKA)+'" oninput="MKA=this.value" style="width:150px"><div class="row"><button onclick="goMkt(\''+d+'\')">I am going to market</button></div></div>'}
+  if(mLate(d))return h+'<p class="bad">Marketer entry for '+fdate(d)+' closed at 12:00 noon IST. Please ask the manager to add the trip.</p></div>';
+  return h+'<p class="m">Boarder choices for a day close at '+CUT+':00 AM IST on that day, or earlier when you tap “I am going to market”. For today, you can enter your trip until 12:00 noon IST.</p><label for="mkn">Your name</label><input id="mkn" data-nm="1" value="'+esc(MKN)+'" oninput="MKN=this.value" autocomplete="off"><label for="mka">Advance taken (₹)</label><input id="mka" type="number" min="0" step="any" value="'+esc(MKA)+'" oninput="MKA=this.value" style="width:150px"><div class="row"><button onclick="goMkt(\''+d+'\')">I am going to market</button></div></div>'}
+ if(tr.done&&!admin)return h+'<p><b>'+esc(tr.name)+'</b> — 1 trip</p></div>';
  const secs=secsOf(tr),sp=tripSp(tr),bal=rn(tr.adv-sp);
  h+='<p><b>'+esc(tr.name)+'</b> '+(tr.by=='manager'?'went to market (added later by the manager)':'went to market on '+tIST(tr.at)+' IST')+'. Advance: <b>'+rs(tr.adv)+'</b>. <span class="ok">Boarder choices for this date are locked.</span></p>';
  if(admin)h+='<div class="row"><button class="r" onclick="cancelTrip(\''+d+'\')">Cancel this trip (manager)</button></div>';
@@ -648,7 +661,9 @@ function tripBox(d){const tr=D.trips[d],m=msg;msg='';let h='<div class="noprint"
  return h+'<p>Total spent: <b>'+rs(sp)+'</b> &nbsp; '+(bal>=0?'Return to manager: <b>'+rs(bal)+'</b>':'<span class="bad">Manager owes '+esc(tr.name)+': '+rs(-bal)+'</span>')+'</p></div>'}
 function goMkt(d){const n=MKN.trim(),a=pMoney(MKA);if(!okName(n)){alert('Enter your name. '+NMHELP);return}if(isNaN(a)){alert('Enter the advance you took as a plain number (0 if none). No commas or symbols.');return}
  if(d<today()){alert('This date has already passed.');return}if(closed(d)){R();return}
+ if(mLate(d)){alert('Marketer entry for today closed at 12:00 noon. Ask the manager to add the trip.');R();return}
  if(!confirm('Mark as going to market?\nBoarders will no longer be able to add or change meals for '+fdate(d)+'.'))return;
+ if(mLate(d)){R();return}
  const old=D.trips[d]||{};D.trips[d]={name:n,adv:a,gone:true,at:Date.now(),on:today(),sp:old.sp||{},done:false};MKN='';MKA='';sv();msg='Marked as going to market. Meal choices for this date are now locked.';R()}
 function saveSp(d,fin){const tr=D.trips[d];if(!tr||!tr.gone||tr.done)return;const secs=secsOf(tr),sp={};
  for(let i=0;i<secs.length;i++){const e=$('sp'+i),v=e&&e.value.trim()!==''?pMoney(e.value):0;if(isNaN(v)){alert('Check the amount for '+secs[i]+'. Use a plain number like 250 or 250.50.');return}if(v>0)sp[secs[i]]=v}
@@ -677,9 +692,10 @@ function mtV(){if(MT=='items')return mtItems();if(MT=='add')return mtAdd();const
  if(!ks.length)h+='<p class="m">No trips this month.</p>';
  else{h+='<div class="tw"><table><tr><th>Meal date</th><th>Marketer</th><th class="n">Advance</th><th class="n">Spent</th><th class="n">Advance − spent</th><th>Status</th><th></th></tr>';
   ks.forEach(k=>{const z=D.trips[k],sp=tripSp(z);tot+=sp;h+='<tr><td>'+k+'</td><td>'+esc(z.name)+(z.by=='manager'?' <span class="m">(added by manager)</span>':'')+'</td><td class="n">'+rs(z.adv)+'</td><td class="n">'+rs(sp)+'</td><td class="n">'+rs(z.adv-sp)+'</td><td>'+(!z.gone?'Not gone':z.done?'Finished':'Spending open')+'</td><td><button class="g" onclick="cancelTrip(\''+k+'\')">Cancel trip</button></td></tr>'});
-  h+='</table></div><p class="m">Total marketing spend this month: <b>'+rs(tot)+'</b></p>'}
+  h+='</table></div><p class="m">Total marketing spend this month: <b>'+rs(tot)+'</b></p><div class="row"><button onclick="xTrips(\''+m+'\')">Download market trips (Excel)</button></div>'}
  h+='</div>';return h}
 
+function xTrips(m){if(!admin)return;dlx('MSA1-market-trips-'+m+'.xlsx',[{n:'Market trips',rows:marketRows(k=>inM(k,m))}])}
 function cancelTrip(d){if(!admin||!D.trips[d])return;if(!confirm('Cancel the market trip for '+d+'?\nIts advance and spending entries are removed and meal choices are no longer locked by it.'))return;delete D.trips[d];sv();msg='Trip cancelled.';R()}
 
 /* ---------- MANAGER: general spendings ---------- */
